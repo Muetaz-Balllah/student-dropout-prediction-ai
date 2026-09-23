@@ -68,4 +68,4 @@
 | `/predict` | POST | `StudentFeatures` | `{risk_score, risk_class, shap_factors, threshold}` |
 | `/report` | POST | `StudentFeatures` | `predict + {report_text, report_lang, model}` |
 
-Full schemas live in `backend/app/schemas.py`.
+Full schemas live in `backend/schemas.py`.

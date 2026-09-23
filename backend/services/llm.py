@@ -5,7 +5,7 @@ TODO: build the report from a Prediction + llm.build_report(); handle timeouts.
 """
 from __future__ import annotations
 
-from backend.app.schemas import ReportResponse
+from schemas import ReportResponse
 from llm.client import generate_report
 
 

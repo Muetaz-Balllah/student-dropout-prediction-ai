@@ -9,7 +9,7 @@ Options under consideration (from the action plan):
 
 Owner: **Ibraheem Darbouk**. The API contract to integrate against is defined in
 [docs/architecture.md](../docs/architecture.md) — `POST /predict`, `POST /report`,
-and the Pydantic schemas in [`backend/app/schemas.py`](../backend/app/schemas.py).
+and the Pydantic schemas in [`backend/schemas.py`](../backend/schemas.py).
 
 UI requirements noted in the action plan:
 - Student data entry form with validation (fields mirroring model features).
