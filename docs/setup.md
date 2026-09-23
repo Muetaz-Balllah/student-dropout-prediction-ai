@@ -40,7 +40,8 @@ artifacts to `models/` (also gitignored).
 ## 4. Run the API
 
 ```bash
-uvicorn backend.app.main:app --reload
+cd backend
+uvicorn main:app --reload
 # Swagger UI: http://127.0.0.1:8000/docs
 ```
 

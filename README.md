@@ -62,7 +62,8 @@ cp students_dropout_academic_success.csv data/raw/
 python scripts/run_pipeline.py
 
 # 4. Run API
-uvicorn backend.app.main:app --reload
+cd backend
+uvicorn main:app --reload
 ```
 
 ## Project Status
