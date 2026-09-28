@@ -25,6 +25,7 @@ models/*.json
 models/*.h5
 models/*.onnx
 !models/.gitkeep
+models/train/artifacts/
 
 # Editors / OS
 .vscode/

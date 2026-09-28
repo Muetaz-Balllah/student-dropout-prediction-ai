@@ -1,25 +1,32 @@
 """LLM reporting service.
 
 Owner: Muetaz Qambar (assist) / Hamzah (wiring)
-TODO: build the report from a Prediction + llm.build_report(); handle timeouts.
+Turns a finished prediction into ReportResponse. The language model never sees
+more than the risk score and the SHAP factors already computed for that student.
 """
 from __future__ import annotations
 
+from config import DECISION_THRESHOLD
 from schemas import ReportResponse
 from llm.client import generate_report
+from llm.config import normalize_lang
 
 
-async def build_report(prediction, llm_meta) -> ReportResponse:
-    """Generate advisory report text from a Prediction.
-
-    TODO: constrain to SHAP factors + approved actions (see docs/architecture.md).
-    """
-    report_text = await generate_report(prediction)
+async def build_report(prediction, factors, lang: str = "ar") -> ReportResponse:
+    """Generate an Arabic or English advisory report for one prediction."""
+    lang = normalize_lang(lang)
+    report_text, model_name = await generate_report(
+        risk_score=prediction.dropout_probability,
+        risk_class=prediction.risk_level,
+        factors=factors,
+        lang=lang,
+    )
     return ReportResponse(
-        risk_score=prediction.risk_score,
-        risk_class=prediction.risk_class,
-        threshold=prediction.threshold,
-        shap_factors=[f.__dict__ for f in prediction.shap_factors],
+        risk_score=prediction.dropout_probability,
+        risk_class=prediction.risk_level,
+        threshold=DECISION_THRESHOLD,
+        shap_factors=factors,
         report_text=report_text,
-        llm_model=llm_meta.get("model", "unknown"),
+        report_lang=lang,
+        llm_model=model_name,
     )
