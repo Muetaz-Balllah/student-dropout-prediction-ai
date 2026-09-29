@@ -4,9 +4,8 @@ Owner: Mohammed Hamzah / Muetaz Qambar
 """
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
-from config import DECISION_THRESHOLD
 from schemas import ReportResponse, ShapFactorOut, StudentFeatures
 from services.llm import build_report
 from services.model import FEATURE_NAMES
@@ -30,19 +29,11 @@ def _factors(features: StudentFeatures, top_factors: list) -> list[ShapFactorOut
 
 
 @router.post("/report", response_model=ReportResponse)
-async def report(features: StudentFeatures) -> ReportResponse:
-    """Return risk factors and an advisory report when the LLM client is ready."""
+async def report(
+    features: StudentFeatures,
+    lang: str = Query(default="ar", pattern="^(ar|en)$"),
+) -> ReportResponse:
+    """Return risk factors and an advisory report in Arabic (``ar``) or English (``en``)."""
     result = predict_student(features)
     factors = _factors(features, result.top_factors)
-    try:
-        return await build_report(result, {"model": "unknown"})
-    except NotImplementedError:
-        return ReportResponse(
-            risk_score=result.dropout_probability,
-            risk_class=result.risk_level,
-            threshold=DECISION_THRESHOLD,
-            shap_factors=factors,
-            report_text=result.note,
-            report_lang="ar",
-            llm_model="unavailable",
-        )
+    return await build_report(result, factors, lang=lang)
