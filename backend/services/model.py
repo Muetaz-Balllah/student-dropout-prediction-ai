@@ -10,10 +10,12 @@ It provides three public functions, which are the feature's inference API:
 * :func:`predict_batch`         - dropout probability for many students at once.
 * :func:`explain_top_factors`   - which features pushed this one prediction up or down.
 
-Artifacts (``dropout_model.pkl`` and ``label_encoder.pkl``) are loaded lazily,
-exactly once per process, and shared by all requests. The directory they are
-read from can be overridden with the ``DROPOUT_ARTIFACTS_DIR`` environment
-variable or by passing a bundle explicitly, which is what tests should do.
+The artifact (``dropout_model_sem2.joblib``, written by ``python -m ml.train``)
+is loaded lazily, exactly once per process, and shared by all requests. It
+holds the calibrated classifier, its decision threshold, the feature list and
+an uncalibrated tree model for SHAP. The directory it is read from can be
+overridden with the ``DROPOUT_ARTIFACTS_DIR`` environment variable or by
+passing a bundle explicitly, which is what tests should do.
 """
 
 from __future__ import annotations
@@ -83,8 +85,7 @@ FEATURE_NAMES: list[str] = [
 # The class we report risk for. Must exist in the LabelEncoder's classes.
 POSITIVE_CLASS = "Dropout"
 
-MODEL_FILENAME = "dropout_model.pkl"
-ENCODER_FILENAME = "label_encoder.pkl"
+MODEL_FILENAME = "dropout_model_sem2.joblib"
 ARTIFACTS_DIR_ENV_VAR = "DROPOUT_ARTIFACTS_DIR"
 
 # Plausible value ranges observed in the training data. These are *soft* checks:
@@ -98,6 +99,19 @@ SOFT_RANGES: dict[str, tuple[float, float]] = {
     "Curricular units 1st sem (grade)": (0.0, 20.0),
     "Curricular units 2nd sem (grade)": (0.0, 20.0),
 }
+
+# The only real-valued columns in the dataset; every other column is an integer
+# code or count. CatBoost rejects a category code sent as 1.0, so frames are
+# rebuilt with these training dtypes (see `_with_training_dtypes`).
+FLOAT_FEATURES: frozenset[str] = frozenset({
+    "Previous qualification (grade)",
+    "Admission grade",
+    "Curricular units 1st sem (grade)",
+    "Curricular units 2nd sem (grade)",
+    "Unemployment rate",
+    "Inflation rate",
+    "GDP",
+})
 
 # Features the dataset encodes strictly as 0/1.
 BINARY_FEATURES: frozenset[str] = frozenset({
@@ -124,7 +138,7 @@ DIRECTION_UNKNOWN = "غير محدد"
 
 
 class ModelLoadError(RuntimeError):
-    """Raised when the model or encoder file is missing, unreadable or invalid.
+    """Raised when the model artifact is missing, unreadable or invalid.
 
     Separate from `FeatureValidationError` because the causes are different:
     this one means the *server* is misconfigured (HTTP 503), while a validation
@@ -150,23 +164,27 @@ class DropoutModelBundle:
     internal consistency we validate once at load time.
 
     Attributes:
-        estimator: The fitted RandomForestClassifier.
-        label_encoder: The fitted LabelEncoder mapping ints to class names.
+        estimator: The calibrated classifier (a scikit-learn pipeline).
         class_labels: Human-readable class names, aligned position-by-position
             with the columns of ``estimator.predict_proba(...)``.
         dropout_index: Column index of ``POSITIVE_CLASS`` within ``class_labels``.
         explainer: A SHAP TreeExplainer, or ``None`` if SHAP is unavailable.
+        explain_model: The uncalibrated tree model SHAP runs on.
+        threshold: Decision threshold chosen during training.
+        model_name: Which algorithm won model selection.
     """
 
     estimator: Any
-    label_encoder: Any
     class_labels: list[str]
     dropout_index: int
     explainer: Any | None
+    explain_model: Any | None = None
+    threshold: float = 0.5
+    model_name: str = "unknown"
 
 
 def _resolve_artifacts_dir(artifacts_dir: str | Path | None = None) -> Path:
-    """Decide where to read the .pkl files from.
+    """Decide where to read the model artifact from.
 
     Priority: explicit argument > ``DROPOUT_ARTIFACTS_DIR`` env var >
     ``config.ARTIFACTS_DIR`` (``sic_maven/models``).
@@ -207,7 +225,7 @@ def _load_pickle(path: Path, description: str) -> Any:
         ) from exc
 
 
-def _verify_feature_contract(estimator: Any) -> None:
+def _verify_feature_contract(estimator: Any, trained: list[str] | None = None) -> None:
     """Fail fast if FEATURE_NAMES no longer matches what the model expects.
 
     This is the single highest-value check in the file. If the list here drifts
@@ -222,7 +240,7 @@ def _verify_feature_contract(estimator: Any) -> None:
             f"{len(FEATURE_NAMES)}. Update FEATURE_NAMES to match the training data."
         )
 
-    trained_names = getattr(estimator, "feature_names_in_", None)
+    trained_names = trained if trained is not None else getattr(estimator, "feature_names_in_", None)
     if trained_names is None:
         # Model was fitted on a numpy array, so names cannot be cross-checked.
         logger.warning(
@@ -239,33 +257,7 @@ def _verify_feature_contract(estimator: Any) -> None:
         raise ModelLoadError(f"FEATURE_NAMES does not match the trained model ({detail}).")
 
 
-def _resolve_class_labels(estimator: Any, label_encoder: Any) -> list[str]:
-    """Map each `predict_proba` output column to its class name.
-
-    Column ``i`` of ``predict_proba`` corresponds to ``estimator.classes_[i]``,
-    which is the *encoded* value (0 or 1) the model was trained on, not the
-    name. ``inverse_transform`` turns those encoded values back into "Dropout" /
-    "Graduate". Zipping ``label_encoder.classes_`` straight onto the
-    probabilities happens to work only while the encoded values are a sorted
-    ``0..n-1`` range; going through ``inverse_transform`` is correct regardless.
-    """
-    try:
-        labels = [str(label) for label in label_encoder.inverse_transform(estimator.classes_)]
-    except Exception as exc:  # noqa: BLE001
-        raise ModelLoadError(
-            f"Could not map model classes {getattr(estimator, 'classes_', None)} "
-            f"through the LabelEncoder: {exc}. The encoder likely does not belong "
-            f"to this model."
-        ) from exc
-
-    if POSITIVE_CLASS not in labels:
-        raise ModelLoadError(
-            f"Expected class '{POSITIVE_CLASS}' among model classes {labels}."
-        )
-    return labels
-
-
-def _build_explainer(estimator: Any) -> Any | None:
+def _build_explainer(explain_model: Any) -> Any | None:
     """Create the SHAP explainer, returning None instead of raising on failure.
 
     SHAP is an optional, fairly heavy dependency and a new release can break
@@ -280,7 +272,7 @@ def _build_explainer(estimator: Any) -> Any | None:
         return None
 
     try:
-        explainer = shap.TreeExplainer(estimator)
+        explainer = shap.TreeExplainer(explain_model.named_steps["model"])
     except Exception:  # noqa: BLE001
         logger.warning("Could not build SHAP explainer; falling back to feature_importances_.", exc_info=True)
         return None
@@ -297,7 +289,7 @@ def load_model_bundle(artifacts_dir: str | Path | None = None) -> DropoutModelBu
     application code to get the shared, cached instance instead.
 
     Args:
-        artifacts_dir: Directory holding the .pkl files. Defaults to the
+        artifacts_dir: Directory holding the .joblib artifact. Defaults to the
             ``DROPOUT_ARTIFACTS_DIR`` env var, then the bundled path.
 
     Returns:
@@ -310,8 +302,12 @@ def load_model_bundle(artifacts_dir: str | Path | None = None) -> DropoutModelBu
     directory = _resolve_artifacts_dir(artifacts_dir)
     logger.info("Loading dropout model artifacts from '%s'.", directory)
 
-    estimator = _load_pickle(directory / MODEL_FILENAME, "Dropout model")
-    label_encoder = _load_pickle(directory / ENCODER_FILENAME, "Label encoder")
+    artifact = _load_pickle(directory / MODEL_FILENAME, "Dropout model")
+    if not isinstance(artifact, dict) or "model" not in artifact:
+        raise ModelLoadError(
+            f"'{MODEL_FILENAME}' is not a training artifact. Re-run `python -m ml.train`."
+        )
+    estimator = artifact["model"]
 
     if not hasattr(estimator, "predict_proba"):
         raise ModelLoadError(
@@ -319,19 +315,25 @@ def load_model_bundle(artifacts_dir: str | Path | None = None) -> DropoutModelBu
             f"'{MODEL_FILENAME}' does not contain a usable classifier."
         )
 
-    _verify_feature_contract(estimator)
-    class_labels = _resolve_class_labels(estimator, label_encoder)
+    _verify_feature_contract(estimator, artifact.get("features"))
+    # Training encodes Graduate as 0 and Dropout as 1, so predict_proba column 1 is Dropout.
+    class_labels = list(artifact.get("classes", ["Graduate", POSITIVE_CLASS]))
+    if POSITIVE_CLASS not in class_labels:
+        raise ModelLoadError(f"Expected class '{POSITIVE_CLASS}' among model classes {class_labels}.")
+    explain_model = artifact.get("explain_model")
 
     bundle = DropoutModelBundle(
         estimator=estimator,
-        label_encoder=label_encoder,
         class_labels=class_labels,
         dropout_index=class_labels.index(POSITIVE_CLASS),
-        explainer=_build_explainer(estimator),
+        explainer=_build_explainer(explain_model) if explain_model is not None else None,
+        explain_model=explain_model,
+        threshold=float(artifact.get("threshold", 0.5)),
+        model_name=str(artifact.get("model_name", "unknown")),
     )
     logger.info(
         "Dropout model loaded: %s, %d features, classes=%s.",
-        type(estimator).__name__,
+        bundle.model_name,
         len(FEATURE_NAMES),
         class_labels,
     )
@@ -388,6 +390,11 @@ def warmup() -> DropoutModelBundle:
 def _resolve(bundle: DropoutModelBundle | None) -> DropoutModelBundle:
     """Use the injected bundle if given, otherwise the shared one."""
     return bundle if bundle is not None else get_model_bundle()
+
+
+def decision_threshold(*, bundle: DropoutModelBundle | None = None) -> float:
+    """The cutoff chosen in training (max Dropout F1 on out-of-fold predictions)."""
+    return _resolve(bundle).threshold
 
 
 # ---------------------------------------------------------------------------
@@ -475,7 +482,24 @@ def build_feature_frame(feature_values: Sequence[Any]) -> pd.DataFrame:
     Always constructed with ``columns=FEATURE_NAMES`` so the column order the
     model was fitted on is reproduced exactly; sklearn rejects a reordered frame.
     """
-    return pd.DataFrame([validate_feature_values(feature_values)], columns=FEATURE_NAMES)
+    frame = pd.DataFrame([validate_feature_values(feature_values)], columns=FEATURE_NAMES)
+    return _with_training_dtypes(frame)
+
+
+def _with_training_dtypes(frame: pd.DataFrame) -> pd.DataFrame:
+    """Cast integer-coded columns back to int64, as in the training CSV.
+
+    Values are validated as floats first; a non-whole value in a code column
+    (e.g. course 9119.5) is rejected rather than silently truncated.
+    """
+    int_columns = [c for c in frame.columns if c not in FLOAT_FEATURES]
+    ints = frame[int_columns]
+    fractional = ints.columns[(ints % 1 != 0).any(axis=0).to_numpy()]
+    if len(fractional):
+        raise FeatureValidationError(
+            f"These features must be whole numbers: {', '.join(fractional)}."
+        )
+    return frame.astype({c: "int64" for c in int_columns})
 
 
 def prepare_batch_frame(df: pd.DataFrame) -> pd.DataFrame:
@@ -523,7 +547,7 @@ def prepare_batch_frame(df: pd.DataFrame) -> pd.DataFrame:
             f"column(s): {', '.join(bad_columns)}. First affected file row(s): {preview}{suffix}."
         )
 
-    return numeric.astype(float)
+    return _with_training_dtypes(numeric.astype(float))
 
 
 # ---------------------------------------------------------------------------
@@ -644,7 +668,8 @@ def _importance_contributions(model: DropoutModelBundle) -> np.ndarray | None:
     this student, and they are unsigned, so the caller must not claim a
     direction when using them.
     """
-    importances = getattr(model.estimator, "feature_importances_", None)
+    source = model.explain_model.named_steps["model"] if model.explain_model is not None else model.estimator
+    importances = getattr(source, "feature_importances_", None)
     if importances is None:
         return None
     values = np.asarray(importances, dtype=float)

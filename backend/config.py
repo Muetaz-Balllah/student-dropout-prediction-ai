@@ -13,12 +13,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 # Trained artifacts from the dropout-prediction service.
 # Override the directory with DROPOUT_ARTIFACTS_DIR.
 ARTIFACTS_DIR = Path(os.getenv("DROPOUT_ARTIFACTS_DIR", str(PROJECT_ROOT / "models")))
-MODEL_FILENAME = "dropout_model.pkl"
-ENCODER_FILENAME = "label_encoder.pkl"
+# Written by `python -m ml.train`: the end-of-2nd-semester model, which matches
+# the 36-field form the frontend sends.
+MODEL_FILENAME = "dropout_model_sem2.joblib"
 MODEL_ARTIFACT = ARTIFACTS_DIR / MODEL_FILENAME
-ENCODER_ARTIFACT = ARTIFACTS_DIR / ENCODER_FILENAME
 
-# Arabic risk bands used by the dropout service.
+# Arabic risk bands shown in the UI. The model's own decision threshold
+# (tuned during training) is stored in the artifact, see services.model.
 RISK_HIGH_THRESHOLD = 0.70
 RISK_MEDIUM_THRESHOLD = 0.40
-DECISION_THRESHOLD = RISK_HIGH_THRESHOLD

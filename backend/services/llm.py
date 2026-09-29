@@ -6,10 +6,10 @@ more than the risk score and the SHAP factors already computed for that student.
 """
 from __future__ import annotations
 
-from config import DECISION_THRESHOLD
 from schemas import ReportResponse
 from llm.client import generate_report
 from llm.config import normalize_lang
+from services.model import decision_threshold
 
 
 async def build_report(prediction, factors, lang: str = "ar") -> ReportResponse:
@@ -24,7 +24,7 @@ async def build_report(prediction, factors, lang: str = "ar") -> ReportResponse:
     return ReportResponse(
         risk_score=prediction.dropout_probability,
         risk_class=prediction.risk_level,
-        threshold=DECISION_THRESHOLD,
+        threshold=decision_threshold(),
         shap_factors=factors,
         report_text=report_text,
         report_lang=lang,

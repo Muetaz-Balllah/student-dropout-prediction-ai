@@ -1,0 +1,1376 @@
+{
+  "data": {
+    "rows": 4424,
+    "columns": 36,
+    "missing_values": 0,
+    "duplicate_rows": 0,
+    "class_counts": {
+      "Graduate": 2209,
+      "Dropout": 1421,
+      "Enrolled": 794
+    },
+    "binary_columns": 8,
+    "nominal_columns": 9,
+    "numeric_columns": 19,
+    "labeled_rows": 3630,
+    "train_rows": 2904,
+    "test_rows": 726,
+    "train_dropout_rate": 0.3915,
+    "test_dropout_rate": 0.3912,
+    "test_dropouts": 284
+  },
+  "eda": {
+    "rows": 4424,
+    "columns": 36,
+    "missing_values": 0,
+    "duplicate_rows": 0,
+    "class_counts": {
+      "Graduate": 2209,
+      "Dropout": 1421,
+      "Enrolled": 794
+    },
+    "binary_columns": 8,
+    "nominal_columns": 9,
+    "numeric_columns": 19,
+    "zero_approved_share": {
+      "sem1": {
+        "Dropout": 0.4011,
+        "Enrolled": 0.0894,
+        "Graduate": 0.0349
+      },
+      "sem2": {
+        "Dropout": 0.5116,
+        "Enrolled": 0.0856,
+        "Graduate": 0.034
+      }
+    },
+    "dropout_rate_by_flag": {
+      "Tuition fees up to date": {
+        "No": 0.8655,
+        "Yes": 0.2474
+      },
+      "Debtor": {
+        "No": 0.2828,
+        "Yes": 0.6203
+      },
+      "Scholarship holder": {
+        "No": 0.3871,
+        "Yes": 0.1219
+      },
+      "Gender": {
+        "Female": 0.251,
+        "Male": 0.4505
+      },
+      "Displaced": {
+        "No": 0.3764,
+        "Yes": 0.2758
+      },
+      "Daytime/evening attendance": {
+        "Evening": 0.4286,
+        "Daytime": 0.308
+      }
+    },
+    "top_correlations": {
+      "Curricular units 2nd sem (approved)": -0.654,
+      "Curricular units 2nd sem (grade)": -0.6054,
+      "Curricular units 1st sem (approved)": -0.5549,
+      "Curricular units 1st sem (grade)": -0.5199,
+      "Tuition fees up to date": -0.4421,
+      "Scholarship holder": -0.313,
+      "Age at enrollment": 0.2672,
+      "Debtor": 0.2672,
+      "Gender": 0.252,
+      "Application mode": 0.2445,
+      "Curricular units 2nd sem (enrolled)": -0.1829,
+      "Curricular units 1st sem (enrolled)": -0.1611,
+      "Admission grade": -0.1281,
+      "Displaced": -0.1261,
+      "Curricular units 2nd sem (evaluations)": -0.1192
+    },
+    "means_by_outcome": {
+      "Dropout": {
+        "Curricular units 1st sem (approved)": 2.55,
+        "Curricular units 2nd sem (approved)": 1.94,
+        "Curricular units 1st sem (grade)": 7.26,
+        "Curricular units 2nd sem (grade)": 5.9,
+        "Age at enrollment": 26.07,
+        "Admission grade": 124.96
+      },
+      "Enrolled": {
+        "Curricular units 1st sem (approved)": 4.32,
+        "Curricular units 2nd sem (approved)": 4.06,
+        "Curricular units 1st sem (grade)": 11.13,
+        "Curricular units 2nd sem (grade)": 11.12,
+        "Age at enrollment": 22.37,
+        "Admission grade": 125.53
+      },
+      "Graduate": {
+        "Curricular units 1st sem (approved)": 6.23,
+        "Curricular units 2nd sem (approved)": 6.18,
+        "Curricular units 1st sem (grade)": 12.64,
+        "Curricular units 2nd sem (grade)": 12.7,
+        "Age at enrollment": 21.78,
+        "Admission grade": 128.79
+      }
+    }
+  },
+  "checkpoints": {
+    "sem2": {
+      "features": [
+        "Marital Status",
+        "Application mode",
+        "Application order",
+        "Course",
+        "Daytime/evening attendance",
+        "Previous qualification",
+        "Previous qualification (grade)",
+        "Nacionality",
+        "Mother's qualification",
+        "Father's qualification",
+        "Mother's occupation",
+        "Father's occupation",
+        "Admission grade",
+        "Displaced",
+        "Educational special needs",
+        "Debtor",
+        "Tuition fees up to date",
+        "Gender",
+        "Scholarship holder",
+        "Age at enrollment",
+        "International",
+        "Curricular units 1st sem (credited)",
+        "Curricular units 1st sem (enrolled)",
+        "Curricular units 1st sem (evaluations)",
+        "Curricular units 1st sem (approved)",
+        "Curricular units 1st sem (grade)",
+        "Curricular units 1st sem (without evaluations)",
+        "Curricular units 2nd sem (credited)",
+        "Curricular units 2nd sem (enrolled)",
+        "Curricular units 2nd sem (evaluations)",
+        "Curricular units 2nd sem (approved)",
+        "Curricular units 2nd sem (grade)",
+        "Curricular units 2nd sem (without evaluations)",
+        "Unemployment rate",
+        "Inflation rate",
+        "GDP"
+      ],
+      "selected": "Soft Voting Ensemble",
+      "runner_up": "Stacking Ensemble",
+      "lead_in_fold_sd": 0.03,
+      "explain_model": "LightGBM",
+      "threshold": 0.5032,
+      "cv_table": {
+        "Dummy (baseline)": {
+          "AUPRC": 0.3915,
+          "ROC_AUC": 0.5,
+          "Brier": 0.2382,
+          "F1": 0.0,
+          "Recall": 0.0,
+          "Precision": 0.0,
+          "Accuracy": 0.6085,
+          "AUPRC_sd": 0.0008,
+          "fit_seconds": 2.3,
+          "test_AUPRC": 0.3912,
+          "test_F1@0.5": 0.0
+        },
+        "Logistic Regression": {
+          "AUPRC": 0.9439,
+          "ROC_AUC": 0.9468,
+          "Brier": 0.0743,
+          "F1": 0.8671,
+          "Recall": 0.8268,
+          "Precision": 0.9118,
+          "Accuracy": 0.9008,
+          "AUPRC_sd": 0.0039,
+          "fit_seconds": 3.2,
+          "test_AUPRC": 0.974,
+          "test_F1@0.5": 0.9081
+        },
+        "Linear Discriminant Analysis": {
+          "AUPRC": 0.9442,
+          "ROC_AUC": 0.9481,
+          "Brier": 0.0782,
+          "F1": 0.863,
+          "Recall": 0.8056,
+          "Precision": 0.9293,
+          "Accuracy": 0.8998,
+          "AUPRC_sd": 0.0061,
+          "fit_seconds": 0.6,
+          "test_AUPRC": 0.9736,
+          "test_F1@0.5": 0.9091
+        },
+        "Gaussian Naive Bayes": {
+          "AUPRC": 0.8592,
+          "ROC_AUC": 0.8929,
+          "Brier": 0.148,
+          "F1": 0.7807,
+          "Recall": 0.7238,
+          "Precision": 0.8477,
+          "Accuracy": 0.8409,
+          "AUPRC_sd": 0.0313,
+          "fit_seconds": 0.4,
+          "test_AUPRC": 0.8896,
+          "test_F1@0.5": 0.8141
+        },
+        "K-Nearest Neighbours": {
+          "AUPRC": 0.9193,
+          "ROC_AUC": 0.9268,
+          "Brier": 0.111,
+          "F1": 0.7565,
+          "Recall": 0.6209,
+          "Precision": 0.9684,
+          "Accuracy": 0.8437,
+          "AUPRC_sd": 0.0038,
+          "fit_seconds": 2.3,
+          "test_AUPRC": 0.9474,
+          "test_F1@0.5": 0.7917
+        },
+        "Decision Tree": {
+          "AUPRC": 0.9162,
+          "ROC_AUC": 0.9227,
+          "Brier": 0.0902,
+          "F1": 0.8475,
+          "Recall": 0.8021,
+          "Precision": 0.8989,
+          "Accuracy": 0.887,
+          "AUPRC_sd": 0.0116,
+          "fit_seconds": 0.4,
+          "test_AUPRC": 0.9436,
+          "test_F1@0.5": 0.8773
+        },
+        "Random Forest": {
+          "AUPRC": 0.9438,
+          "ROC_AUC": 0.947,
+          "Brier": 0.0782,
+          "F1": 0.8637,
+          "Recall": 0.8136,
+          "Precision": 0.9206,
+          "Accuracy": 0.8994,
+          "AUPRC_sd": 0.0081,
+          "fit_seconds": 16.3,
+          "test_AUPRC": 0.9674,
+          "test_F1@0.5": 0.8953
+        },
+        "Extra Trees": {
+          "AUPRC": 0.9423,
+          "ROC_AUC": 0.9458,
+          "Brier": 0.0804,
+          "F1": 0.8633,
+          "Recall": 0.8056,
+          "Precision": 0.93,
+          "Accuracy": 0.9001,
+          "AUPRC_sd": 0.0064,
+          "fit_seconds": 12.8,
+          "test_AUPRC": 0.9704,
+          "test_F1@0.5": 0.9104
+        },
+        "AdaBoost": {
+          "AUPRC": 0.9411,
+          "ROC_AUC": 0.9446,
+          "Brier": 0.1942,
+          "F1": 0.863,
+          "Recall": 0.8179,
+          "Precision": 0.914,
+          "Accuracy": 0.8984,
+          "AUPRC_sd": 0.0085,
+          "fit_seconds": 11.2,
+          "test_AUPRC": 0.9639,
+          "test_F1@0.5": 0.8945
+        },
+        "Gradient Boosting": {
+          "AUPRC": 0.9452,
+          "ROC_AUC": 0.9494,
+          "Brier": 0.0762,
+          "F1": 0.8677,
+          "Recall": 0.8223,
+          "Precision": 0.9186,
+          "Accuracy": 0.9019,
+          "AUPRC_sd": 0.0082,
+          "fit_seconds": 10.9,
+          "test_AUPRC": 0.9731,
+          "test_F1@0.5": 0.9036
+        },
+        "Hist Gradient Boosting": {
+          "AUPRC": 0.9463,
+          "ROC_AUC": 0.9512,
+          "Brier": 0.0753,
+          "F1": 0.8675,
+          "Recall": 0.8206,
+          "Precision": 0.9204,
+          "Accuracy": 0.9019,
+          "AUPRC_sd": 0.0084,
+          "fit_seconds": 6.2,
+          "test_AUPRC": 0.9722,
+          "test_F1@0.5": 0.9104
+        },
+        "XGBoost": {
+          "AUPRC": 0.9467,
+          "ROC_AUC": 0.9506,
+          "Brier": 0.0754,
+          "F1": 0.8716,
+          "Recall": 0.8215,
+          "Precision": 0.9286,
+          "Accuracy": 0.9053,
+          "AUPRC_sd": 0.0076,
+          "fit_seconds": 4.8,
+          "test_AUPRC": 0.9729,
+          "test_F1@0.5": 0.9043
+        },
+        "LightGBM": {
+          "AUPRC": 0.9477,
+          "ROC_AUC": 0.9519,
+          "Brier": 0.0738,
+          "F1": 0.8707,
+          "Recall": 0.8267,
+          "Precision": 0.9199,
+          "Accuracy": 0.9039,
+          "AUPRC_sd": 0.0086,
+          "fit_seconds": 3.5,
+          "test_AUPRC": 0.9714,
+          "test_F1@0.5": 0.9052
+        },
+        "CatBoost": {
+          "AUPRC": 0.9454,
+          "ROC_AUC": 0.9488,
+          "Brier": 0.0743,
+          "F1": 0.8699,
+          "Recall": 0.8179,
+          "Precision": 0.929,
+          "Accuracy": 0.9043,
+          "AUPRC_sd": 0.0058,
+          "fit_seconds": 235.2,
+          "test_AUPRC": 0.9731,
+          "test_F1@0.5": 0.9097
+        },
+        "Support Vector Machine": {
+          "AUPRC": 0.9436,
+          "ROC_AUC": 0.945,
+          "Brier": 0.0747,
+          "F1": 0.8653,
+          "Recall": 0.8232,
+          "Precision": 0.9123,
+          "Accuracy": 0.8998,
+          "AUPRC_sd": 0.0063,
+          "fit_seconds": 12.3,
+          "test_AUPRC": 0.9771,
+          "test_F1@0.5": 0.9261
+        },
+        "Neural Network (MLP)": {
+          "AUPRC": 0.9432,
+          "ROC_AUC": 0.9465,
+          "Brier": 0.0759,
+          "F1": 0.8689,
+          "Recall": 0.8338,
+          "Precision": 0.9072,
+          "Accuracy": 0.9015,
+          "AUPRC_sd": 0.008,
+          "fit_seconds": 3.6,
+          "test_AUPRC": 0.969,
+          "test_F1@0.5": 0.9042
+        },
+        "Soft Voting Ensemble": {
+          "AUPRC": 0.9486,
+          "ROC_AUC": 0.9528,
+          "Brier": 0.0731,
+          "F1": 0.8701,
+          "Recall": 0.8188,
+          "Precision": 0.9284,
+          "Accuracy": 0.9043,
+          "AUPRC_sd": 0.0075,
+          "fit_seconds": 40.4,
+          "test_AUPRC": 0.9741,
+          "test_F1@0.5": 0.9088
+        },
+        "Stacking Ensemble": {
+          "AUPRC": 0.9484,
+          "ROC_AUC": 0.9526,
+          "Brier": 0.0747,
+          "F1": 0.8717,
+          "Recall": 0.8311,
+          "Precision": 0.9167,
+          "Accuracy": 0.9043,
+          "AUPRC_sd": 0.0073,
+          "fit_seconds": 302.9,
+          "test_AUPRC": 0.9741,
+          "test_F1@0.5": 0.9088
+        }
+      },
+      "family": {
+        "Dummy (baseline)": "Baseline",
+        "Logistic Regression": "Linear",
+        "Linear Discriminant Analysis": "Linear",
+        "Gaussian Naive Bayes": "Probabilistic",
+        "K-Nearest Neighbours": "Instance-based",
+        "Decision Tree": "Tree",
+        "Random Forest": "Bagging ensemble",
+        "Extra Trees": "Bagging ensemble",
+        "AdaBoost": "Boosting ensemble",
+        "Gradient Boosting": "Boosting ensemble",
+        "Hist Gradient Boosting": "Boosting ensemble",
+        "XGBoost": "Boosting ensemble",
+        "LightGBM": "Boosting ensemble",
+        "CatBoost": "Boosting ensemble",
+        "Support Vector Machine": "Kernel",
+        "Neural Network (MLP)": "Neural network",
+        "Soft Voting Ensemble": "Meta ensemble",
+        "Stacking Ensemble": "Meta ensemble"
+      },
+      "best_params": {
+        "Dummy (baseline)": {},
+        "Logistic Regression": {
+          "penalty": "l2",
+          "C": 0.3
+        },
+        "Linear Discriminant Analysis": {
+          "shrinkage": 0.1
+        },
+        "Gaussian Naive Bayes": {
+          "var_smoothing": 0.1
+        },
+        "K-Nearest Neighbours": {
+          "weights": "distance",
+          "p": 1,
+          "n_neighbors": 31
+        },
+        "Decision Tree": {
+          "min_samples_leaf": 40,
+          "max_depth": 8,
+          "criterion": "gini"
+        },
+        "Random Forest": {
+          "min_samples_leaf": 2,
+          "max_features": "sqrt",
+          "max_depth": 16
+        },
+        "Extra Trees": {
+          "min_samples_leaf": 2,
+          "max_features": "sqrt",
+          "max_depth": 16
+        },
+        "AdaBoost": {
+          "n_estimators": 400,
+          "learning_rate": 1.0
+        },
+        "Gradient Boosting": {
+          "subsample": 0.85,
+          "n_estimators": 200,
+          "max_depth": 4,
+          "learning_rate": 0.05
+        },
+        "Hist Gradient Boosting": {
+          "max_leaf_nodes": 15,
+          "max_iter": 200,
+          "learning_rate": 0.03,
+          "l2_regularization": 1
+        },
+        "XGBoost": {
+          "subsample": 0.7,
+          "reg_lambda": 1,
+          "n_estimators": 400,
+          "min_child_weight": 1,
+          "max_depth": 6,
+          "learning_rate": 0.03,
+          "colsample_bytree": 0.7
+        },
+        "LightGBM": {
+          "subsample_freq": 1,
+          "subsample": 0.7,
+          "reg_lambda": 3,
+          "num_leaves": 31,
+          "n_estimators": 250,
+          "min_child_samples": 40,
+          "learning_rate": 0.03,
+          "colsample_bytree": 0.7
+        },
+        "CatBoost": {
+          "learning_rate": 0.05,
+          "l2_leaf_reg": 5,
+          "iterations": 500,
+          "depth": 6
+        },
+        "Support Vector Machine": {
+          "gamma": 0.003,
+          "C": 10
+        },
+        "Neural Network (MLP)": {
+          "learning_rate_init": 0.001,
+          "hidden_layer_sizes": [
+            128,
+            64
+          ],
+          "alpha": 0.1
+        },
+        "Soft Voting Ensemble": {
+          "members": [
+            "LightGBM",
+            "XGBoost",
+            "Hist Gradient Boosting",
+            "CatBoost"
+          ]
+        },
+        "Stacking Ensemble": {
+          "members": [
+            "LightGBM",
+            "XGBoost",
+            "Hist Gradient Boosting",
+            "CatBoost"
+          ]
+        }
+      },
+      "imbalance": {
+        "Logistic Regression": {
+          "none": 0.9429720067474456,
+          "class_weight=balanced": 0.9424053909021284
+        },
+        "LightGBM": {
+          "none": 0.9476859665655757,
+          "re-weighted": 0.9473936012201614
+        }
+      },
+      "financial_sensitivity": {
+        "with": 0.9476859665655757,
+        "without": 0.9382736644249885,
+        "model": "LightGBM"
+      },
+      "calibration_oof": {
+        "uncalibrated": {
+          "AUPRC": 0.9478,
+          "ROC_AUC": 0.9518,
+          "Brier": 0.0731
+        },
+        "isotonic": {
+          "AUPRC": 0.9454,
+          "ROC_AUC": 0.9498,
+          "Brier": 0.0742
+        }
+      },
+      "oof_at_threshold": {
+        "AUPRC": 0.9454,
+        "ROC_AUC": 0.9498,
+        "Brier": 0.0742,
+        "Precision": 0.9309,
+        "Recall": 0.8171,
+        "F1": 0.8703,
+        "Accuracy": 0.9046
+      },
+      "test": {
+        "metrics": {
+          "AUPRC": 0.9727,
+          "ROC_AUC": 0.9744,
+          "Brier": 0.0517,
+          "Precision": 0.9331,
+          "Recall": 0.8838,
+          "F1": 0.9078,
+          "Accuracy": 0.9298
+        },
+        "ci": {
+          "AUPRC": [
+            0.9599,
+            0.9829
+          ],
+          "ROC_AUC": [
+            0.9611,
+            0.9856
+          ],
+          "Brier": [
+            0.0424,
+            0.062
+          ],
+          "Precision": [
+            0.8996,
+            0.9599
+          ],
+          "Recall": [
+            0.8461,
+            0.9201
+          ],
+          "F1": [
+            0.8806,
+            0.9304
+          ],
+          "Accuracy": [
+            0.9105,
+            0.9477
+          ]
+        },
+        "confusion": {
+          "tn": 424,
+          "fp": 18,
+          "fn": 33,
+          "tp": 251
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.05)",
+            "n": 182,
+            "predicted": 0.0226,
+            "actual": 0.0165
+          },
+          {
+            "bin": "[0.05, 0.2)",
+            "n": 185,
+            "predicted": 0.1077,
+            "actual": 0.0378
+          },
+          {
+            "bin": "[0.2, 0.4)",
+            "n": 65,
+            "predicted": 0.2825,
+            "actual": 0.2
+          },
+          {
+            "bin": "[0.4, 0.6)",
+            "n": 39,
+            "predicted": 0.471,
+            "actual": 0.3846
+          },
+          {
+            "bin": "[0.6, 0.8)",
+            "n": 24,
+            "predicted": 0.7103,
+            "actual": 0.7083
+          },
+          {
+            "bin": "[0.8, 0.95)",
+            "n": 41,
+            "predicted": 0.8906,
+            "actual": 0.9512
+          },
+          {
+            "bin": "[0.95, 1.0)",
+            "n": 190,
+            "predicted": 0.9985,
+            "actual": 1.0
+          }
+        ],
+        "reliability_uncalibrated": [
+          {
+            "bin": "[0.0, 0.05)",
+            "n": 211,
+            "predicted": 0.0268,
+            "actual": 0.0142
+          },
+          {
+            "bin": "[0.05, 0.2)",
+            "n": 165,
+            "predicted": 0.104,
+            "actual": 0.0485
+          },
+          {
+            "bin": "[0.2, 0.4)",
+            "n": 62,
+            "predicted": 0.2892,
+            "actual": 0.2419
+          },
+          {
+            "bin": "[0.4, 0.6)",
+            "n": 28,
+            "predicted": 0.4937,
+            "actual": 0.3214
+          },
+          {
+            "bin": "[0.6, 0.8)",
+            "n": 30,
+            "predicted": 0.6974,
+            "actual": 0.7
+          },
+          {
+            "bin": "[0.8, 0.95)",
+            "n": 44,
+            "predicted": 0.9008,
+            "actual": 0.9545
+          },
+          {
+            "bin": "[0.95, 1.0)",
+            "n": 186,
+            "predicted": 0.986,
+            "actual": 1.0
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "Low",
+            "n": 367,
+            "share": 0.5055,
+            "actual_dropout_rate": 0.0272
+          },
+          {
+            "tier": "Review",
+            "n": 128,
+            "share": 0.1763,
+            "actual_dropout_rate": 0.3516
+          },
+          {
+            "tier": "High",
+            "n": 231,
+            "share": 0.3182,
+            "actual_dropout_rate": 0.9913
+          }
+        ]
+      },
+      "enrolled_tiers": [
+        {
+          "tier": "Low",
+          "n": 227,
+          "share": 0.2859
+        },
+        {
+          "tier": "Review",
+          "n": 323,
+          "share": 0.4068
+        },
+        {
+          "tier": "High",
+          "n": 244,
+          "share": 0.3073
+        }
+      ],
+      "shap_top": {
+        "Curricular units 2nd sem (approved)": 1.5861,
+        "Curricular units 1st sem (approved)": 0.6842,
+        "Tuition fees up to date": 0.3758,
+        "Curricular units 2nd sem (grade)": 0.3758,
+        "Course": 0.2342,
+        "Scholarship holder": 0.2272,
+        "Admission grade": 0.191,
+        "Curricular units 1st sem (enrolled)": 0.162,
+        "Age at enrollment": 0.1537,
+        "Curricular units 2nd sem (evaluations)": 0.1373,
+        "Debtor": 0.1295,
+        "Curricular units 2nd sem (enrolled)": 0.1177,
+        "Gender": 0.1104,
+        "Unemployment rate": 0.1062,
+        "GDP": 0.1002
+      }
+    },
+    "sem1": {
+      "features": [
+        "Marital Status",
+        "Application mode",
+        "Application order",
+        "Course",
+        "Daytime/evening attendance",
+        "Previous qualification",
+        "Previous qualification (grade)",
+        "Nacionality",
+        "Mother's qualification",
+        "Father's qualification",
+        "Mother's occupation",
+        "Father's occupation",
+        "Admission grade",
+        "Displaced",
+        "Educational special needs",
+        "Debtor",
+        "Tuition fees up to date",
+        "Gender",
+        "Scholarship holder",
+        "Age at enrollment",
+        "International",
+        "Curricular units 1st sem (credited)",
+        "Curricular units 1st sem (enrolled)",
+        "Curricular units 1st sem (evaluations)",
+        "Curricular units 1st sem (approved)",
+        "Curricular units 1st sem (grade)",
+        "Curricular units 1st sem (without evaluations)",
+        "Unemployment rate",
+        "Inflation rate",
+        "GDP"
+      ],
+      "selected": "Stacking Ensemble",
+      "runner_up": "Soft Voting Ensemble",
+      "lead_in_fold_sd": 0.0,
+      "explain_model": "CatBoost",
+      "threshold": 0.3937,
+      "cv_table": {
+        "Dummy (baseline)": {
+          "AUPRC": 0.3915,
+          "ROC_AUC": 0.5,
+          "Brier": 0.2382,
+          "F1": 0.0,
+          "Recall": 0.0,
+          "Precision": 0.0,
+          "Accuracy": 0.6085,
+          "AUPRC_sd": 0.0008,
+          "fit_seconds": 0.2,
+          "test_AUPRC": 0.3912,
+          "test_F1@0.5": 0.0
+        },
+        "Logistic Regression": {
+          "AUPRC": 0.9275,
+          "ROC_AUC": 0.933,
+          "Brier": 0.087,
+          "F1": 0.846,
+          "Recall": 0.803,
+          "Precision": 0.8942,
+          "Accuracy": 0.8857,
+          "AUPRC_sd": 0.0042,
+          "fit_seconds": 2.5,
+          "test_AUPRC": 0.9456,
+          "test_F1@0.5": 0.8706
+        },
+        "Linear Discriminant Analysis": {
+          "AUPRC": 0.9253,
+          "ROC_AUC": 0.9328,
+          "Brier": 0.0913,
+          "F1": 0.83,
+          "Recall": 0.7599,
+          "Precision": 0.9144,
+          "Accuracy": 0.8781,
+          "AUPRC_sd": 0.0056,
+          "fit_seconds": 2.2,
+          "test_AUPRC": 0.943,
+          "test_F1@0.5": 0.867
+        },
+        "Gaussian Naive Bayes": {
+          "AUPRC": 0.834,
+          "ROC_AUC": 0.8731,
+          "Brier": 0.1686,
+          "F1": 0.742,
+          "Recall": 0.6869,
+          "Precision": 0.8068,
+          "Accuracy": 0.813,
+          "AUPRC_sd": 0.0357,
+          "fit_seconds": 0.5,
+          "test_AUPRC": 0.8749,
+          "test_F1@0.5": 0.7579
+        },
+        "K-Nearest Neighbours": {
+          "AUPRC": 0.8872,
+          "ROC_AUC": 0.9031,
+          "Brier": 0.13,
+          "F1": 0.7087,
+          "Recall": 0.569,
+          "Precision": 0.9403,
+          "Accuracy": 0.8171,
+          "AUPRC_sd": 0.0072,
+          "fit_seconds": 2.0,
+          "test_AUPRC": 0.9071,
+          "test_F1@0.5": 0.7452
+        },
+        "Decision Tree": {
+          "AUPRC": 0.899,
+          "ROC_AUC": 0.9149,
+          "Brier": 0.1036,
+          "F1": 0.8195,
+          "Recall": 0.7705,
+          "Precision": 0.8776,
+          "Accuracy": 0.8674,
+          "AUPRC_sd": 0.0081,
+          "fit_seconds": 0.4,
+          "test_AUPRC": 0.9117,
+          "test_F1@0.5": 0.8318
+        },
+        "Random Forest": {
+          "AUPRC": 0.9253,
+          "ROC_AUC": 0.9313,
+          "Brier": 0.0928,
+          "F1": 0.8374,
+          "Recall": 0.7819,
+          "Precision": 0.9019,
+          "Accuracy": 0.8812,
+          "AUPRC_sd": 0.0076,
+          "fit_seconds": 14.6,
+          "test_AUPRC": 0.9416,
+          "test_F1@0.5": 0.8587
+        },
+        "Extra Trees": {
+          "AUPRC": 0.9201,
+          "ROC_AUC": 0.9274,
+          "Brier": 0.0944,
+          "F1": 0.8306,
+          "Recall": 0.7757,
+          "Precision": 0.8949,
+          "Accuracy": 0.8764,
+          "AUPRC_sd": 0.0025,
+          "fit_seconds": 13.1,
+          "test_AUPRC": 0.9402,
+          "test_F1@0.5": 0.875
+        },
+        "AdaBoost": {
+          "AUPRC": 0.9241,
+          "ROC_AUC": 0.931,
+          "Brier": 0.2019,
+          "F1": 0.8333,
+          "Recall": 0.7951,
+          "Precision": 0.8765,
+          "Accuracy": 0.8757,
+          "AUPRC_sd": 0.0075,
+          "fit_seconds": 10.0,
+          "test_AUPRC": 0.9414,
+          "test_F1@0.5": 0.8622
+        },
+        "Gradient Boosting": {
+          "AUPRC": 0.9302,
+          "ROC_AUC": 0.9361,
+          "Brier": 0.0871,
+          "F1": 0.8431,
+          "Recall": 0.7968,
+          "Precision": 0.8955,
+          "Accuracy": 0.8839,
+          "AUPRC_sd": 0.0045,
+          "fit_seconds": 8.3,
+          "test_AUPRC": 0.9522,
+          "test_F1@0.5": 0.8748
+        },
+        "Hist Gradient Boosting": {
+          "AUPRC": 0.929,
+          "ROC_AUC": 0.9344,
+          "Brier": 0.0873,
+          "F1": 0.8449,
+          "Recall": 0.7986,
+          "Precision": 0.8973,
+          "Accuracy": 0.8853,
+          "AUPRC_sd": 0.0061,
+          "fit_seconds": 5.4,
+          "test_AUPRC": 0.9476,
+          "test_F1@0.5": 0.8768
+        },
+        "XGBoost": {
+          "AUPRC": 0.9293,
+          "ROC_AUC": 0.9354,
+          "Brier": 0.0876,
+          "F1": 0.8369,
+          "Recall": 0.7907,
+          "Precision": 0.8896,
+          "Accuracy": 0.8795,
+          "AUPRC_sd": 0.0062,
+          "fit_seconds": 3.3,
+          "test_AUPRC": 0.9489,
+          "test_F1@0.5": 0.8694
+        },
+        "LightGBM": {
+          "AUPRC": 0.9299,
+          "ROC_AUC": 0.9355,
+          "Brier": 0.0869,
+          "F1": 0.8464,
+          "Recall": 0.8048,
+          "Precision": 0.8928,
+          "Accuracy": 0.8857,
+          "AUPRC_sd": 0.0071,
+          "fit_seconds": 3.1,
+          "test_AUPRC": 0.9501,
+          "test_F1@0.5": 0.8736
+        },
+        "CatBoost": {
+          "AUPRC": 0.9306,
+          "ROC_AUC": 0.9352,
+          "Brier": 0.0856,
+          "F1": 0.848,
+          "Recall": 0.803,
+          "Precision": 0.8991,
+          "Accuracy": 0.8874,
+          "AUPRC_sd": 0.0094,
+          "fit_seconds": 183.4,
+          "test_AUPRC": 0.9496,
+          "test_F1@0.5": 0.8825
+        },
+        "Support Vector Machine": {
+          "AUPRC": 0.9287,
+          "ROC_AUC": 0.9334,
+          "Brier": 0.0862,
+          "F1": 0.8451,
+          "Recall": 0.8021,
+          "Precision": 0.8931,
+          "Accuracy": 0.885,
+          "AUPRC_sd": 0.0078,
+          "fit_seconds": 10.8,
+          "test_AUPRC": 0.9507,
+          "test_F1@0.5": 0.8834
+        },
+        "Neural Network (MLP)": {
+          "AUPRC": 0.9232,
+          "ROC_AUC": 0.9297,
+          "Brier": 0.0905,
+          "F1": 0.844,
+          "Recall": 0.8039,
+          "Precision": 0.8885,
+          "Accuracy": 0.8836,
+          "AUPRC_sd": 0.0072,
+          "fit_seconds": 4.4,
+          "test_AUPRC": 0.947,
+          "test_F1@0.5": 0.881
+        },
+        "Soft Voting Ensemble": {
+          "AUPRC": 0.9325,
+          "ROC_AUC": 0.9382,
+          "Brier": 0.0852,
+          "F1": 0.8466,
+          "Recall": 0.8012,
+          "Precision": 0.8977,
+          "Accuracy": 0.8864,
+          "AUPRC_sd": 0.0066,
+          "fit_seconds": 39.3,
+          "test_AUPRC": 0.953,
+          "test_F1@0.5": 0.8705
+        },
+        "Stacking Ensemble": {
+          "AUPRC": 0.9326,
+          "ROC_AUC": 0.9378,
+          "Brier": 0.0861,
+          "F1": 0.8472,
+          "Recall": 0.8127,
+          "Precision": 0.8854,
+          "Accuracy": 0.8853,
+          "AUPRC_sd": 0.0071,
+          "fit_seconds": 283.2,
+          "test_AUPRC": 0.9528,
+          "test_F1@0.5": 0.875
+        }
+      },
+      "family": {
+        "Dummy (baseline)": "Baseline",
+        "Logistic Regression": "Linear",
+        "Linear Discriminant Analysis": "Linear",
+        "Gaussian Naive Bayes": "Probabilistic",
+        "K-Nearest Neighbours": "Instance-based",
+        "Decision Tree": "Tree",
+        "Random Forest": "Bagging ensemble",
+        "Extra Trees": "Bagging ensemble",
+        "AdaBoost": "Boosting ensemble",
+        "Gradient Boosting": "Boosting ensemble",
+        "Hist Gradient Boosting": "Boosting ensemble",
+        "XGBoost": "Boosting ensemble",
+        "LightGBM": "Boosting ensemble",
+        "CatBoost": "Boosting ensemble",
+        "Support Vector Machine": "Kernel",
+        "Neural Network (MLP)": "Neural network",
+        "Soft Voting Ensemble": "Meta ensemble",
+        "Stacking Ensemble": "Meta ensemble"
+      },
+      "best_params": {
+        "Dummy (baseline)": {},
+        "Logistic Regression": {
+          "penalty": "l2",
+          "C": 0.3
+        },
+        "Linear Discriminant Analysis": {
+          "shrinkage": 0.1
+        },
+        "Gaussian Naive Bayes": {
+          "var_smoothing": 0.1
+        },
+        "K-Nearest Neighbours": {
+          "weights": "distance",
+          "p": 1,
+          "n_neighbors": 31
+        },
+        "Decision Tree": {
+          "min_samples_leaf": 40,
+          "max_depth": 8,
+          "criterion": "gini"
+        },
+        "Random Forest": {
+          "min_samples_leaf": 2,
+          "max_features": "sqrt",
+          "max_depth": 16
+        },
+        "Extra Trees": {
+          "min_samples_leaf": 1,
+          "max_features": 0.5,
+          "max_depth": null
+        },
+        "AdaBoost": {
+          "n_estimators": 400,
+          "learning_rate": 1.0
+        },
+        "Gradient Boosting": {
+          "subsample": 0.85,
+          "n_estimators": 200,
+          "max_depth": 4,
+          "learning_rate": 0.05
+        },
+        "Hist Gradient Boosting": {
+          "max_leaf_nodes": 31,
+          "max_iter": 100,
+          "learning_rate": 0.05,
+          "l2_regularization": 0
+        },
+        "XGBoost": {
+          "subsample": 0.7,
+          "reg_lambda": 10,
+          "n_estimators": 200,
+          "min_child_weight": 5,
+          "max_depth": 4,
+          "learning_rate": 0.05,
+          "colsample_bytree": 0.9
+        },
+        "LightGBM": {
+          "subsample_freq": 1,
+          "subsample": 0.7,
+          "reg_lambda": 3,
+          "num_leaves": 15,
+          "n_estimators": 150,
+          "min_child_samples": 20,
+          "learning_rate": 0.05,
+          "colsample_bytree": 0.9
+        },
+        "CatBoost": {
+          "learning_rate": 0.05,
+          "l2_leaf_reg": 5,
+          "iterations": 500,
+          "depth": 6
+        },
+        "Support Vector Machine": {
+          "gamma": 0.003,
+          "C": 10
+        },
+        "Neural Network (MLP)": {
+          "learning_rate_init": 0.001,
+          "hidden_layer_sizes": [
+            128,
+            64
+          ],
+          "alpha": 0.1
+        },
+        "Soft Voting Ensemble": {
+          "members": [
+            "CatBoost",
+            "Gradient Boosting",
+            "LightGBM",
+            "XGBoost"
+          ]
+        },
+        "Stacking Ensemble": {
+          "members": [
+            "CatBoost",
+            "Gradient Boosting",
+            "LightGBM",
+            "XGBoost"
+          ]
+        }
+      },
+      "imbalance": {
+        "Logistic Regression": {
+          "none": 0.9268224499536247,
+          "class_weight=balanced": 0.9264593956481381
+        },
+        "CatBoost": {
+          "none": 0.9305624149100238,
+          "re-weighted": 0.9297876838435764
+        }
+      },
+      "financial_sensitivity": {
+        "with": 0.9305624149100238,
+        "without": 0.9147398157874139,
+        "model": "CatBoost"
+      },
+      "calibration_oof": {
+        "uncalibrated": {
+          "AUPRC": 0.9321,
+          "ROC_AUC": 0.9367,
+          "Brier": 0.0861
+        },
+        "isotonic": {
+          "AUPRC": 0.9296,
+          "ROC_AUC": 0.9357,
+          "Brier": 0.0858
+        }
+      },
+      "oof_at_threshold": {
+        "AUPRC": 0.9296,
+        "ROC_AUC": 0.9357,
+        "Brier": 0.0858,
+        "Precision": 0.8764,
+        "Recall": 0.8232,
+        "F1": 0.849,
+        "Accuracy": 0.8853
+      },
+      "test": {
+        "metrics": {
+          "AUPRC": 0.9516,
+          "ROC_AUC": 0.9567,
+          "Brier": 0.0723,
+          "Precision": 0.8586,
+          "Recall": 0.8768,
+          "F1": 0.8676,
+          "Accuracy": 0.8953
+        },
+        "ci": {
+          "AUPRC": [
+            0.9338,
+            0.967
+          ],
+          "ROC_AUC": [
+            0.9398,
+            0.9721
+          ],
+          "Brier": [
+            0.0597,
+            0.0862
+          ],
+          "Precision": [
+            0.8172,
+            0.8983
+          ],
+          "Recall": [
+            0.8388,
+            0.9142
+          ],
+          "F1": [
+            0.8382,
+            0.8961
+          ],
+          "Accuracy": [
+            0.8732,
+            0.9174
+          ]
+        },
+        "confusion": {
+          "tn": 401,
+          "fp": 41,
+          "fn": 35,
+          "tp": 249
+        },
+        "reliability": [
+          {
+            "bin": "[0.0, 0.05)",
+            "n": 124,
+            "predicted": 0.0247,
+            "actual": 0.0323
+          },
+          {
+            "bin": "[0.05, 0.2)",
+            "n": 236,
+            "predicted": 0.1039,
+            "actual": 0.0551
+          },
+          {
+            "bin": "[0.2, 0.4)",
+            "n": 77,
+            "predicted": 0.2952,
+            "actual": 0.2468
+          },
+          {
+            "bin": "[0.4, 0.6)",
+            "n": 31,
+            "predicted": 0.4814,
+            "actual": 0.3548
+          },
+          {
+            "bin": "[0.6, 0.8)",
+            "n": 19,
+            "predicted": 0.6829,
+            "actual": 0.5263
+          },
+          {
+            "bin": "[0.8, 0.95)",
+            "n": 66,
+            "predicted": 0.8907,
+            "actual": 0.8485
+          },
+          {
+            "bin": "[0.95, 1.0)",
+            "n": 173,
+            "predicted": 0.9893,
+            "actual": 0.9884
+          }
+        ],
+        "reliability_uncalibrated": [
+          {
+            "bin": "[0.0, 0.05)",
+            "n": 5,
+            "predicted": 0.0495,
+            "actual": 0.0
+          },
+          {
+            "bin": "[0.05, 0.2)",
+            "n": 385,
+            "predicted": 0.0834,
+            "actual": 0.0545
+          },
+          {
+            "bin": "[0.2, 0.4)",
+            "n": 44,
+            "predicted": 0.288,
+            "actual": 0.3182
+          },
+          {
+            "bin": "[0.4, 0.6)",
+            "n": 28,
+            "predicted": 0.4891,
+            "actual": 0.3214
+          },
+          {
+            "bin": "[0.6, 0.8)",
+            "n": 18,
+            "predicted": 0.7103,
+            "actual": 0.4444
+          },
+          {
+            "bin": "[0.8, 0.95)",
+            "n": 83,
+            "predicted": 0.9143,
+            "actual": 0.8434
+          },
+          {
+            "bin": "[0.95, 1.0)",
+            "n": 163,
+            "predicted": 0.9621,
+            "actual": 0.9939
+          }
+        ],
+        "tiers": [
+          {
+            "tier": "Low",
+            "n": 360,
+            "share": 0.4959,
+            "actual_dropout_rate": 0.0472
+          },
+          {
+            "tier": "Review",
+            "n": 127,
+            "share": 0.1749,
+            "actual_dropout_rate": 0.315
+          },
+          {
+            "tier": "High",
+            "n": 239,
+            "share": 0.3292,
+            "actual_dropout_rate": 0.9498
+          }
+        ]
+      },
+      "enrolled_tiers": [
+        {
+          "tier": "Low",
+          "n": 227,
+          "share": 0.2859
+        },
+        {
+          "tier": "Review",
+          "n": 356,
+          "share": 0.4484
+        },
+        {
+          "tier": "High",
+          "n": 211,
+          "share": 0.2657
+        }
+      ],
+      "shap_top": {
+        "Curricular units 1st sem (approved)": 1.5584,
+        "Tuition fees up to date": 0.5853,
+        "Curricular units 1st sem (grade)": 0.4288,
+        "Course": 0.4142,
+        "Scholarship holder": 0.3127,
+        "Curricular units 1st sem (enrolled)": 0.3101,
+        "Application mode": 0.2317,
+        "Admission grade": 0.1859,
+        "Age at enrollment": 0.1795,
+        "Gender": 0.1761,
+        "Unemployment rate": 0.174,
+        "Debtor": 0.1713,
+        "Displaced": 0.1248,
+        "Curricular units 1st sem (evaluations)": 0.1055,
+        "Previous qualification (grade)": 0.0899
+      }
+    }
+  },
+  "versions": {
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10"
+  },
+  "runtime_minutes": 78.1
+}

@@ -19,23 +19,22 @@ pip install --upgrade pip
 pip install -r backend/requirements.txt
 ```
 
-## 2. Add the Data
+## 2. The Data
+
+The UCI dataset is already committed at `data/raw/students_dropout_academic_success.csv`
+(public, CC BY 4.0). See `data/README.md`.
+
+## 3. Train the Models (optional)
+
+The two deployed models are committed in `models/`, so this step is only needed to reproduce them.
 
 ```bash
-mkdir -p data/raw
-cp /path/to/students_dropout_academic_success.csv data/raw/
+python -m ml.train          # full run, ~80 min: EDA, 18 candidates x 2 checkpoints
+python -m ml.train --quick  # 1-minute smoke test (3 models, no tuning)
 ```
 
-> `data/raw/` and `data/processed/` are gitignored. Never commit datasets.
-
-## 3. Train the Model
-
-```bash
-python scripts/run_pipeline.py
-```
-
-This runs clean → engineer → train → evaluate → SHAP explain, writing
-artifacts to `models/` (also gitignored).
+This writes `models/dropout_model_sem1.joblib` / `dropout_model_sem2.joblib`,
+`reports/results/training_results.json` and every figure in `reports/figures/`.
 
 ## 4. Run the API
 

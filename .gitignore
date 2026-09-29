@@ -12,10 +12,8 @@ env/
 .ipynb_checkpoints/
 *.ipynb_checkpoints/
 
-# Data
-data/raw/*
+# Data: the public UCI CSV is committed on purpose (small, needed to reproduce).
 data/processed/*
-!data/raw/.gitkeep
 !data/processed/.gitkeep
 
 # Trained artifacts
@@ -25,7 +23,9 @@ models/*.json
 models/*.h5
 models/*.onnx
 !models/.gitkeep
-models/train/artifacts/
+# The two deployed models are committed so the API runs from a fresh clone.
+!models/dropout_model_sem1.joblib
+!models/dropout_model_sem2.joblib
 
 # Editors / OS
 .vscode/
@@ -34,3 +34,5 @@ models/train/artifacts/
 
 # Logs
 *.log
+# Local tooling
+.claude/

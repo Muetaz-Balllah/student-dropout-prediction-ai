@@ -1,0 +1,95 @@
+{
+  "rows": 4424,
+  "columns": 36,
+  "missing_values": 0,
+  "duplicate_rows": 0,
+  "class_counts": {
+    "Graduate": 2209,
+    "Dropout": 1421,
+    "Enrolled": 794
+  },
+  "binary_columns": 8,
+  "nominal_columns": 9,
+  "numeric_columns": 19,
+  "zero_approved_share": {
+    "sem1": {
+      "Dropout": 0.4011,
+      "Enrolled": 0.0894,
+      "Graduate": 0.0349
+    },
+    "sem2": {
+      "Dropout": 0.5116,
+      "Enrolled": 0.0856,
+      "Graduate": 0.034
+    }
+  },
+  "dropout_rate_by_flag": {
+    "Tuition fees up to date": {
+      "No": 0.8655,
+      "Yes": 0.2474
+    },
+    "Debtor": {
+      "No": 0.2828,
+      "Yes": 0.6203
+    },
+    "Scholarship holder": {
+      "No": 0.3871,
+      "Yes": 0.1219
+    },
+    "Gender": {
+      "Female": 0.251,
+      "Male": 0.4505
+    },
+    "Displaced": {
+      "No": 0.3764,
+      "Yes": 0.2758
+    },
+    "Daytime/evening attendance": {
+      "Evening": 0.4286,
+      "Daytime": 0.308
+    }
+  },
+  "top_correlations": {
+    "Curricular units 2nd sem (approved)": -0.654,
+    "Curricular units 2nd sem (grade)": -0.6054,
+    "Curricular units 1st sem (approved)": -0.5549,
+    "Curricular units 1st sem (grade)": -0.5199,
+    "Tuition fees up to date": -0.4421,
+    "Scholarship holder": -0.313,
+    "Age at enrollment": 0.2672,
+    "Debtor": 0.2672,
+    "Gender": 0.252,
+    "Application mode": 0.2445,
+    "Curricular units 2nd sem (enrolled)": -0.1829,
+    "Curricular units 1st sem (enrolled)": -0.1611,
+    "Admission grade": -0.1281,
+    "Displaced": -0.1261,
+    "Curricular units 2nd sem (evaluations)": -0.1192
+  },
+  "means_by_outcome": {
+    "Dropout": {
+      "Curricular units 1st sem (approved)": 2.55,
+      "Curricular units 2nd sem (approved)": 1.94,
+      "Curricular units 1st sem (grade)": 7.26,
+      "Curricular units 2nd sem (grade)": 5.9,
+      "Age at enrollment": 26.07,
+      "Admission grade": 124.96
+    },
+    "Enrolled": {
+      "Curricular units 1st sem (approved)": 4.32,
+      "Curricular units 2nd sem (approved)": 4.06,
+      "Curricular units 1st sem (grade)": 11.13,
+      "Curricular units 2nd sem (grade)": 11.12,
+      "Age at enrollment": 22.37,
+      "Admission grade": 125.53
+    },
+    "Graduate": {
+      "Curricular units 1st sem (approved)": 6.23,
+      "Curricular units 2nd sem (approved)": 6.18,
+      "Curricular units 1st sem (grade)": 12.64,
+      "Curricular units 2nd sem (grade)": 12.7,
+      "Age at enrollment": 21.78,
+      "Admission grade": 128.79
+    }
+  }
+}
