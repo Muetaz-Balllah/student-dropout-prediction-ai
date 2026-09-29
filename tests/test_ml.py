@@ -1,6 +1,6 @@
 """ML data rules from the instructor review: prediction point, split, candidates.
 
-Owner: Mohammed Abuain (Integration & QA)
+Owner: Mohamed Abuain (Integration & QA)
 """
 from __future__ import annotations
 

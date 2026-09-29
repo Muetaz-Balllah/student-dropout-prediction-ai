@@ -14,11 +14,11 @@ FastAPI backend and a bilingual (English / Arabic RTL) React frontend.
 | Role | Member |
 | --- | --- |
 | Team Lead & System Architect | **Abdulqadir Aldhalia** |
-| ML / Data Science Engineer | Mohammed Elkharraz |
+| ML / Data Science Engineer | Mohamed Elkharraz |
 | Backend Developer | Mohammed Hamzah |
 | Frontend Developer | Ibraheem Darbouk |
 | LLM Integration Specialist | Muetaz Qambar |
-| Integration & QA Engineer | Mohammed Abuain |
+| Integration & QA Engineer | Mohamed Abuain |
 
 ## Results
 

@@ -1,6 +1,6 @@
 """Every candidate classifier the team trains, behind one interface.
 
-Owner: Mohammed Elkharraz (main), Abdulqadir (tuning + selection),
+Owner: Mohamed Elkharraz (main), Abdulqadir (tuning + selection),
        Muetaz Qambar (LightGBM / CatBoost specs)
 
 Each candidate is a scikit-learn Pipeline that takes the raw CSV columns, so a

@@ -1,6 +1,6 @@
 """Cross-validation, tuning, calibration, threshold choice and test metrics.
 
-Owner: Mohammed Elkharraz (main), Abdulqadir (threshold + selection rules)
+Owner: Mohamed Elkharraz (main), Abdulqadir (threshold + selection rules)
 
 Instructor rules applied here: compare against a baseline, choose the
 threshold on out-of-fold training predictions (never the test set), and report

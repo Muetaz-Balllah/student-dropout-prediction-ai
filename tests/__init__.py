@@ -1,6 +1,6 @@
 """Test suite root.
 
-Owner: Mohammed Abuain (Integration & QA), team assists.
+Owner: Mohamed Abuain (Integration & QA), team assists.
 TODO:
 - tests/test_ml.py      - cleaning/features/model unit tests (Elkharraz)
 - tests/test_api.py     - FastAPI integration tests (Hamzah)

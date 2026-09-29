@@ -1,6 +1,6 @@
 """End-to-end API checks against the committed model artifact.
 
-Owner: Mohammed Abuain (Integration & QA)
+Owner: Mohamed Abuain (Integration & QA)
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 """Exploratory data analysis: summary numbers and the EDA figures.
 
-Owner: Mohammed Elkharraz (main) / Abdulqadir (visualizations)
+Owner: Mohamed Elkharraz (main) / Abdulqadir (visualizations)
 
 Run on its own with ``python -m ml.eda``; ``python -m ml.train`` also calls it.
 """
