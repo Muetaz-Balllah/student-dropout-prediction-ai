@@ -51,7 +51,7 @@ Set one of these in the environment:
 ```bash
 export GROQ_API_KEY="..."       # or OPENAI_API_KEY
 export LLM_PROVIDER="groq"      # groq | openai | ollama
-export LLM_MODEL="llama-3.3-70b-versatile"  # or your choice
+export LLM_MODEL="openai/gpt-oss-120b"  # or your choice
 ```
 
 Ollama: run `ollama serve` locally and set `LLM_PROVIDER=ollama`.

@@ -24,7 +24,7 @@ def _load_env_files() -> None:
 _load_env_files()
 
 MODELS = {
-    "groq": "llama-3.3-70b-versatile",
+    "groq": "openai/gpt-oss-120b",
     "openai": "gpt-4o-mini",
     "ollama": "llama3.2",
 }
