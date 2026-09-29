@@ -1,4 +1,22 @@
-# Student Dropout Risk Models
+# Research notebooks
+
+> **Where things are now.** These notebooks are the team's research record. The production
+> pipeline that the API uses is the `ml/` package (`python -m ml.train`), which re-implements the
+> v2 method below (binary Dropout vs Graduate, two checkpoints, CV-only selection, isotonic
+> calibration, F1 threshold, bootstrap CIs) and extends it to 16 algorithms + 2 ensembles.
+> Its results are in `reports/results/training_results.json` and `reports/figures/`.
+>
+> | Notebook | What it is |
+> |---|---|
+> | `01_dropout_model_v1.ipynb` | First model (3-class, SMOTE). Kept to show the problems fixed in v2. |
+> | `02_dropout_model_v2_combined.ipynb` | Leakage-free v2: 5 models, both checkpoints. |
+> | `03_training_explanation_{en,ar}.ipynb` | Walk-through of the LightGBM / CatBoost scripts (since merged into `ml/`). |
+>
+> The file names in the text below refer to the notebooks' original location in `models/`.
+
+---
+
+## Student Dropout Risk Models (v2 notebook write-up)
 
 Two models that estimate how likely a university student is to drop out, one usable at the **end of the 1st semester** and one at the **end of the 2nd semester**. This README is meant to be enough on its own: read it and you should understand what the models do, how they were built, how good they are, and where not to trust them.
 

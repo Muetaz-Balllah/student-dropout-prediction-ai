@@ -6,9 +6,8 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from config import DECISION_THRESHOLD
 from schemas import PredictResponse, ShapFactorOut, StudentFeatures
-from services.model import FEATURE_NAMES
+from services.model import FEATURE_NAMES, decision_threshold
 from services.predictor import predict_student
 
 router = APIRouter(tags=["predict"])
@@ -24,7 +23,7 @@ async def predict(features: StudentFeatures) -> PredictResponse:
     return PredictResponse(
         risk_score=result.dropout_probability,
         risk_class=result.risk_level,
-        threshold=DECISION_THRESHOLD,
+        threshold=decision_threshold(),
         shap_factors=[
             ShapFactorOut(
                 feature=factor["factor"],

@@ -1,17 +1,29 @@
-fastapi==0.115.6
-uvicorn[standard]==0.32.1
-pydantic==2.10.4
-pydantic-settings==2.6.1
-python-dotenv==1.0.1
-numpy==1.26.4
-pandas==2.2.3
-scikit-learn==1.5.2
-xgboost==2.1.2
-shap==0.46.0
-matplotlib==3.9.2
-seaborn==0.13.2
-joblib==1.4.2
-httpx==0.28.1
-python-multipart==0.0.20
+# One environment for the API, the ML pipeline and the tests (Python 3.13).
+# The saved models in models/ are pickles: keep scikit-learn, xgboost, lightgbm
+# and catboost at these exact versions or re-run `python -m ml.train`.
+
+# API
+fastapi==0.141.1
+uvicorn[standard]==0.54.0
+pydantic==2.13.5
+pydantic-settings==2.15.0
+python-dotenv==1.2.3
+python-multipart==0.0.32
 openpyxl==3.1.5
-pytest==8.3.4
+httpx==0.28.1
+
+# ML
+numpy==2.5.3
+pandas==3.0.6
+scipy==1.18.1
+scikit-learn==1.9.1
+xgboost==3.4.1
+lightgbm==4.7.0
+catboost==1.2.10
+shap==0.52.0
+joblib==1.6.0
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Tests
+pytest==9.1.1
