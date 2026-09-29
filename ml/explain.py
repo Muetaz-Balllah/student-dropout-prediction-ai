@@ -1,6 +1,6 @@
 """SHAP explanations: global importance figures and per-student top factors.
 
-Owner: Mohammed Elkharraz (main), Abdulqadir (assist, contribution logic)
+Owner: Mohamed Elkharraz (main), Abdulqadir (assist, contribution logic)
 
 SHAP runs on the uncalibrated tree model (``explain_model`` in the artifact).
 Isotonic calibration only rescales the score monotonically, so the ranking and

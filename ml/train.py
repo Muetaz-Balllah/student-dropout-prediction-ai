@@ -1,6 +1,6 @@
 """Train every candidate model at both prediction points and keep the best.
 
-Owner: Mohammed Elkharraz (main) / Abdulqadir (tuning + selection)
+Owner: Mohamed Elkharraz (main) / Abdulqadir (tuning + selection)
 
     python -m ml.train            # full run: EDA, 16 models + 2 ensembles x 2 checkpoints
     python -m ml.train --quick    # smoke test: 3 models, no tuning

@@ -1,6 +1,6 @@
 """Load, audit and split the dataset.
 
-Owner: Mohammed Elkharraz (main), Abdulqadir (prediction-point design)
+Owner: Mohamed Elkharraz (main), Abdulqadir (prediction-point design)
 
 The raw file has no missing values or duplicates, so "cleaning" is an audit
 plus the two decisions the instructor asked for: which rows have a known

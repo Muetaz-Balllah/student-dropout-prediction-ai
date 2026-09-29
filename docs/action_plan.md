@@ -8,7 +8,7 @@ _Generated from `SIC_AI_Capstone Project_Action Plan 1st edited_reviewed.docx` (
 | --- | --- |
 | Course | AI Course |
 | Team Name | Maven |
-| Team Leader / Members | Abdulqadir Aldhalia / Mohammed Hamzah, Mohammed Elkharraz, Ibraheem Darbouk, Muetaz Qambar, Mohammed Abuain |
+| Team Leader / Members | Abdulqadir Aldhalia / Mohammed Hamzah, Mohamed Elkharraz, Ibraheem Darbouk, Muetaz Qambar, Mohamed Abuain |
 | Project Title | Early Student Dropout Prediction |
 
 ## 2. Goal
@@ -57,11 +57,11 @@ modern web frontend for seamless user interaction.
 | Member | Title | Main Areas |
 | --- | --- | --- |
 | Abdulqadir Aldhalia | Team Lead & System Architect | Architecture, Data Cleaning, EDA, Feature Engineering, Model Training; Assist on SHAP, FastAPI, LLM, Frontend, Testing, Docs |
-| Mohammed Elkharraz | ML/Data Science Engineer | Data Cleaning, EDA, Feature Engineering, Model Training, Model Evaluation, SHAP |
+| Mohamed Elkharraz | ML/Data Science Engineer | Data Cleaning, EDA, Feature Engineering, Model Training, Model Evaluation, SHAP |
 | Mohammed Hamzah | Backend Developer | FastAPI, API Endpoints (`POST /predict`, `POST /report`, health check), ML Integration, Data Validation |
 | Ibraheem Darbouk | Frontend Developer | Frontend, Data Input Form, Results Display, UI/UX (RTL Arabic support) |
 | Muetaz Qambar | LLM Integration Specialist | LLM Integration, Prompt Engineering, Response Parsing, Fallback Logic |
-| Mohammed Abuain | Integration & QA Engineer | Testing, Integration, Bug Tracking, Documentation, Presentation |
+| Mohamed Abuain | Integration & QA Engineer | Testing, Integration, Bug Tracking, Documentation, Presentation |
 
 ## 8. Schedule
 
