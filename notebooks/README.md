@@ -8,6 +8,7 @@
 >
 > | Notebook | What it is |
 > |---|---|
+> | **`00_learn_ml_step_by_step.ipynb`** | **Start here if you are new to ML.** Walks through the whole project from EDA to the deployed model, with runnable examples. |
 > | `01_dropout_model_v1.ipynb` | First model (3-class, SMOTE). Kept to show the problems fixed in v2. |
 > | `02_dropout_model_v2_combined.ipynb` | Leakage-free v2: 5 models, both checkpoints. |
 > | `03_training_explanation_{en,ar}.ipynb` | Walk-through of the LightGBM / CatBoost scripts (since merged into `ml/`). |

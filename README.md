@@ -39,6 +39,13 @@ data). The strongest signal is the number of curricular units a student
 passes. Full tables and 30+ figures: `reports/results/training_results.json`,
 `reports/figures/`, and the final report in `reports/`.
 
+## Learn the project
+
+New to machine learning? Start with
+[`notebooks/00_learn_ml_step_by_step.ipynb`](notebooks/00_learn_ml_step_by_step.ipynb), then
+[`docs/CHART_GUIDE.md`](docs/CHART_GUIDE.md) (every report chart explained) and
+[`docs/STUDY_GUIDE.md`](docs/STUDY_GUIDE.md) (decisions and likely instructor questions).
+
 ## Tech Stack
 
 - **Data / EDA:** Python, pandas, NumPy, Matplotlib
