@@ -4,7 +4,38 @@ A briefing for the team lead (and anyone presenting) before the instructor sessi
 It explains **what we built, every decision and why, what the final report claims,
 and how to answer the hard questions**. No prior knowledge of the code is assumed.
 
-Read it in this order: sections 1–3 (the story), 4 (numbers to memorise), 5 (every
+## 0. Start here — learning path (if you are new to machine learning)
+
+This guide assumes the basics. If terms like *training*, *cross-validation* or *AUPRC* are new,
+**do these first**:
+
+| Step | What | Time |
+|---|---|---|
+| 1 | Open [`notebooks/00_learn_ml_step_by_step.ipynb`](../notebooks/00_learn_ml_step_by_step.ipynb) and read it top to bottom. It starts from EDA and builds every concept with small runnable examples: target, sem1 vs sem2, train/test split, training a first model and reading what it learned, confusion matrix, AUPRC, cross-validation, the 16 algorithms, overfitting, ensembles, threshold, calibration, SHAP, and the real saved model. | 1.5–2 h |
+| 2 | Read [`docs/CHART_GUIDE.md`](CHART_GUIDE.md): every chart in the report, what it shows, why we made it, how to read it. | 45 min |
+| 3 | Come back here: memorise section 4, read section 5, practise section 8 out loud. | 1 h |
+
+Each part of the notebook matches a section below:
+
+| Notebook part | This guide |
+|---|---|
+| 1–4 (target, sem1/sem2, split) | 5.1–5.3 |
+| 5 (training) | 5.7–5.8 |
+| 6–7 (metrics, AUPRC) | 5.5 |
+| 8 (cross-validation) | 5.4 |
+| 9 (preprocessing) | 5.6 |
+| 10–12 (algorithms, tuning, ensembles) | 5.7–5.9 |
+| 13 (imbalance) | 5.10 |
+| 14–15 (threshold, calibration) | 5.11–5.12 |
+| 16–17 (final test, tiers) | 5.13–5.15 |
+| 18 (SHAP) | 5.16 |
+| 19 (saved model, API, LLM) | 3, 5.17 |
+
+To run the notebook: from the project root, `pip install -r backend/requirements.txt jupyter`, then
+`jupyter notebook notebooks/00_learn_ml_step_by_step.ipynb`. On GitHub it can be read without running —
+all outputs and charts are saved in it.
+
+Then read this guide in this order: sections 1–3 (the story), 4 (numbers to memorise), 5 (every
 decision), 8 (likely questions). The rest is reference.
 
 ---
@@ -416,6 +447,39 @@ rule-based report automatically — the demo still works.
 ---
 
 ## 11. Glossary
+
+Key terms with Arabic translations (المصطلحات الأساسية):
+
+| English | العربية | In one line |
+|---|---|---|
+| Machine learning | تعلّم الآلة | the computer learns a pattern from past examples |
+| Supervised learning | التعلّم الموجَّه (الإشرافي) | learning from examples that have the right answer |
+| Classification | التصنيف | predicting a category (Dropout / Graduate) |
+| Feature | خاصية / متغيّر مُدخل | an input column (age, grades, …) |
+| Target / label | المتغيّر الهدف / التصنيف | what we predict (Dropout = 1, Graduate = 0) |
+| Training | التدريب | fitting the model's numbers to known examples |
+| Training set / test set | بيانات التدريب / بيانات الاختبار | 80% to learn from / 20% hidden for the final check |
+| Stratified split | تقسيم طبقي | both parts keep the same share of dropouts |
+| Cross-validation | التحقق المتقاطع | 5 rounds of train-on-4 / check-on-1 inside the training data |
+| Data leakage | تسرّب البيانات | the model sees information it would not have in real life |
+| Prediction point | نقطة التنبؤ | the moment we predict (end of semester 1 or 2) |
+| Baseline | النموذج المرجعي | the "know-nothing" model every real model must beat |
+| Hyper-parameter | معامل فائق | a setting chosen before training (e.g. tree depth) |
+| Overfitting / underfitting | الإفراط / القصور في التعلّم | memorising noise / missing real patterns |
+| Ensemble | النماذج المجمّعة | several models combined (voting, stacking) |
+| Confusion matrix | مصفوفة الالتباس | caught / missed / false alarms / correct |
+| Precision | الدقة (الإيجابية) | of the students flagged, how many really dropped out |
+| Recall | الاستدعاء (الحساسية) | of the real dropouts, how many we caught |
+| Accuracy | نسبة الصواب | share of correct answers — misleading alone |
+| AUPRC | المساحة تحت منحنى الدقة-الاستدعاء | ranking quality for dropouts; baseline 0.39 |
+| Threshold | عتبة القرار | probability above which we flag a student |
+| Calibration | معايرة الاحتمالات | "70%" really means about 70% |
+| Class imbalance | عدم توازن الفئات | one outcome is rarer than the other |
+| One-hot encoding | الترميز الأحادي | one yes/no column per category |
+| SHAP | قيم SHAP لتفسير النموذج | how much each feature pushed one prediction |
+| Confidence interval | فترة الثقة | the range the result would likely fall in with other students |
+
+English definitions:
 
 - **AUPRC / average precision** — ranking quality for the dropout class; baseline = dropout rate.
 - **ROC-AUC** — probability that a random dropout is scored above a random graduate.
