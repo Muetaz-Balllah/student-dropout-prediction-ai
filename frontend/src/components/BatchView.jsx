@@ -9,6 +9,23 @@ import RiskPill from "./RiskPill";
 import StudentDetail, { Banner } from "./StudentDetail";
 
 const ACCEPT = [".csv", ".xlsx", ".xls"];
+// Built by `npm run template` from the feature dictionary; served from public/.
+const TEMPLATE_URL = `${import.meta.env.BASE_URL}student_template.xlsx`;
+
+function TemplateLink({ compact }) {
+  const { t } = useI18n();
+  return (
+    <a className={`tpl-link${compact ? " compact" : ""}`} href={TEMPLATE_URL} download="student_template.xlsx">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3v12M7 10l5 5 5-5" /><path d="M5 21h14" />
+      </svg>
+      <span>
+        <b>{t("tplBtn")}</b>
+        {!compact && <small>{t("tplHint")}</small>}
+      </span>
+    </a>
+  );
+}
 
 const FileIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -50,9 +67,11 @@ export default function BatchView() {
     try { table = await readFile(file); } catch { table = null; }
     if (table) {
       const missing = missingColumns(table.headers);
-      if (missing.length) {
+      const problem = missing.length ? (tt) => tt("missingCols", missing.join(", "))
+        : table.rows.length === 0 ? (tt) => tt("noRows") : null;
+      if (problem) {
         if (token !== tokenRef.current) return;
-        setError(() => (tt) => tt("missingCols", missing.join(", ")));
+        setError(() => problem);
         setPhase("error");
         return;
       }
@@ -129,6 +148,7 @@ export default function BatchView() {
           <p>{t("dropText")}</p>
           <span className="btn primary">{t("dropBtn")}</span>
         </button>
+        <TemplateLink />
         {fileInput}
       </section>
     );
@@ -151,7 +171,10 @@ export default function BatchView() {
           <div className="up-file"><span className="num">{fileName}</span></div>
           <div className="up-meta">{t("analysed", students.length)}</div>
         </div>
-        <button type="button" className="btn" onClick={() => inputRef.current.click()}>{t("uploadAnother")}</button>
+        <div className="up-actions">
+          <TemplateLink compact />
+          <button type="button" className="btn" onClick={() => inputRef.current.click()}>{t("uploadAnother")}</button>
+        </div>
         {fileInput}
       </div>
 
