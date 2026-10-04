@@ -254,6 +254,55 @@ main.wrap { padding-block: 22px 40px; }
 .report .disc { margin-top: 14px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; display: flex; gap: 8px; }
 .meta-chip { font-size: 11.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; direction: ltr; }
 
+/* Expandable cards + reading dialog */
+.expandable { position: relative; cursor: zoom-in; transition: border-color .15s, box-shadow .15s; }
+.expandable:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); box-shadow: var(--shadow); }
+.expandable > h3, .expandable > .sec-h { padding-inline-end: 34px; }
+.expand-btn {
+  position: absolute; top: 12px; inset-inline-end: 12px; width: 28px; height: 28px; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); cursor: pointer;
+  opacity: .7;
+}
+.expandable:hover .expand-btn, .expand-btn:focus-visible { opacity: 1; color: var(--brand); border-color: var(--brand); }
+html.no-scroll { overflow: hidden; }
+
+.sheet {
+  width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0;
+  border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(0,0,0,.5);
+}
+.sheet::backdrop { background: rgba(8, 13, 31, .62); backdrop-filter: blur(3px); }
+.sheet-inner { position: relative; padding: 26px 32px 30px; }
+.sheet-close {
+  position: absolute; top: 16px; inset-inline-end: 16px; width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; font-size: 15px; color: var(--ink-2);
+}
+.sheet-close:hover { color: var(--brand); border-color: var(--brand); }
+.sheet-body.panel { border: 0; padding: 0; background: none; }
+.sheet-body > h3, .sheet-body > .sec-h { padding-inline-end: 48px; }
+.sheet-body h3, .sheet-body .sec-h h3 { font-size: 22px !important; }
+.sheet-body .hint { font-size: 14.5px; }
+.sheet .sheet-body svg { max-width: 760px; margin-inline: auto; }
+.sheet-body .legend { font-size: 14.5px; }
+.sheet-body .fc .fn { font-size: 16px; }
+.sheet-body .fc .fv, .sheet-body .fc .dir { font-size: 14px; }
+.sheet-body .fc .imp { font-size: 16px; }
+/* The advisory report is mainly prose, so its dialog is tuned for reading. */
+.sheet-body.report .body { font-size: 18px; line-height: 1.95; color: var(--ink); max-width: 70ch; margin-top: 16px; }
+.sheet-body.report .sub-h { font-size: 16px; }
+.sheet-body.report .off, .sheet-body.report .disc { font-size: 14.5px; }
+.sheet-body.report .meta-chip { font-size: 12.5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] { animation: sheet-in .18s ease-out; }
+  .sheet[open]::backdrop { animation: fade-in .18s ease-out; }
+}
+@keyframes sheet-in { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+@keyframes fade-in { from { opacity: 0; } }
+@media (max-width: 720px) {
+  .sheet { width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
+  .sheet-inner { padding: 20px 16px 22px; }
+  .sheet-body.report .body { font-size: 16.5px; }
+}
+
 .placeholder { padding: 40px 20px; text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .placeholder h3 { color: var(--ink); font-size: 16px; }
 .skeleton { background: linear-gradient(90deg, var(--surface-2), var(--line), var(--surface-2)); background-size: 200% 100%; border-radius: 14px; }

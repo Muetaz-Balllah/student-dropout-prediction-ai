@@ -49,6 +49,7 @@ export const STR = {
     pickStudentB: "Choose a student from the list to see their risk gauge, top factors and advisory report.",
     detailError: "Could not load this student's details.",
     retry: "Try again",
+    expand: "Open {0} in a larger view", close: "Close",
 
     idLabel: "ID", rowLabel: "Row",
     fAge: "Age", fFees: "Tuition", fSch: "Scholarship", fPass2: "2nd sem passed", fCourse: "Course",
@@ -144,6 +145,7 @@ export const STR = {
     pickStudentB: "اختر طالباً من القائمة لعرض مؤشر الخطر وأهم العوامل والتقرير الإرشادي.",
     detailError: "تعذّر تحميل تفاصيل هذا الطالب.",
     retry: "إعادة المحاولة",
+    expand: "عرض {0} بحجم أكبر", close: "إغلاق",
 
     idLabel: "الرقم", rowLabel: "الصف",
     fAge: "العمر", fFees: "الرسوم", fSch: "منحة", fPass2: "نجاح الفصل الثاني", fCourse: "التخصص",

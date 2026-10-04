@@ -6,6 +6,7 @@ import RiskPill from "./RiskPill";
 import Gauge from "./charts/Gauge";
 import ShapChart from "./charts/ShapChart";
 import SemesterChart from "./charts/SemesterChart";
+import Expandable from "./Expandable";
 
 // Results survive re-selecting the same student during a session.
 const cache = new Map();
@@ -96,14 +97,14 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
         <FactorsCard factors={prediction.top_factors || []} row={row} />
       </div>
       <div className="d-grid">
-        <div className="panel card">
+        <Expandable className="panel card" title={t("semTitle")}>
           <h3>{t("semTitle")}</h3>
           <div className="hint">{t("semHint")}</div>
           <SemesterChart
             s1={{ enrolled: num(row, "Curricular units 1st sem (enrolled)"), approved: num(row, "Curricular units 1st sem (approved)"), grade: num(row, "Curricular units 1st sem (grade)") }}
             s2={{ enrolled: num(row, "Curricular units 2nd sem (enrolled)"), approved: num(row, "Curricular units 2nd sem (approved)"), grade: num(row, "Curricular units 2nd sem (grade)") }}
           />
-        </div>
+        </Expandable>
         <ReportCard prediction={prediction} report={report} reportError={reportError} row={row} />
       </div>
     </div>
@@ -132,7 +133,7 @@ function RiskCard({ prediction }) {
   const style = (c) => CLASS_STYLE[c] || [null, "--neutral-bar"];
   const label = (c) => (style(c)[0] ? t(style(c)[0]) : c);
   return (
-    <div className="panel card">
+    <Expandable className="panel card" title={t("gaugeTitle")}>
       <h3>{t("gaugeTitle")}</h3>
       <div className="hint">{t("gaugeHint")}</div>
       <Gauge p={prediction.dropout_probability} />
@@ -151,7 +152,7 @@ function RiskCard({ prediction }) {
           </div>
         </div>
       )}
-    </div>
+    </Expandable>
   );
 }
 
@@ -171,7 +172,7 @@ function FactorsCard({ factors, row }) {
   const items = useFactorRows(factors, row);
   const approx = items.some((f) => f.kind === "na");
   return (
-    <div className="panel card">
+    <Expandable className="panel card" title={t("factorsTitle")}>
       <h3>{t("factorsTitle")}</h3>
       <div className="hint">{approx ? t("factorsApprox") : t("factorsHint")}</div>
       {items.length === 0 ? (
@@ -198,7 +199,7 @@ function FactorsCard({ factors, row }) {
           </div>
         </>
       )}
-    </div>
+    </Expandable>
   );
 }
 
@@ -232,7 +233,7 @@ function ReportCard({ prediction, report, reportError, row }) {
   });
 
   return (
-    <div className="panel report">
+    <Expandable className="panel report" title={t("reportTitle")}>
       <div className="sec-h" style={{ margin: 0 }}>
         <h3 style={{ fontSize: 16 }}>{t("reportTitle")}</h3>
         {llmReady && <span className="meta-chip">LLM · {report.llm_model} · {report.report_lang}</span>}
@@ -254,7 +255,7 @@ function ReportCard({ prediction, report, reportError, row }) {
         </>
       )}
       <div className="disc"><span aria-hidden="true">ⓘ</span><span>{t("disclaimer")}</span></div>
-    </div>
+    </Expandable>
   );
 }
 
