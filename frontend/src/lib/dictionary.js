@@ -22,6 +22,9 @@ export const STR = {
     dropText: "Drop a CSV or Excel file here, or click to choose one. Each row is a student and must include the 36 model columns. An ID or Name column is optional.",
     dropBtn: "Choose file",
     uploadAnother: "Upload another file",
+    tplBtn: "Download the Excel template",
+    tplHint: "Lists every column in order with its allowed range and codes, plus a filled example.",
+    noRows: "The file has no student rows. Fill in the Students sheet starting at row 2, then upload it again.",
     analysing: "Analysing {0}…",
     analysed: "{0} students analysed",
     localParseFail: "The list is ready, but this file could not be read in the browser, so student details are unavailable.",
@@ -49,6 +52,7 @@ export const STR = {
     pickStudentB: "Choose a student from the list to see their risk gauge, top factors and advisory report.",
     detailError: "Could not load this student's details.",
     retry: "Try again",
+    expand: "Open {0} in a larger view", close: "Close",
 
     idLabel: "ID", rowLabel: "Row",
     fAge: "Age", fFees: "Tuition", fSch: "Scholarship", fPass2: "2nd sem passed", fCourse: "Course",
@@ -70,6 +74,7 @@ export const STR = {
     sem1: "1st semester", sem2: "2nd semester", enrolled: "Enrolled units", approved: "Passed units", gradeOf: "Grade {0} / 20",
 
     reportTitle: "Advisory report",
+    reportLoading: "Writing the report…",
     llmOff: "The AI report service is not connected yet, so this section shows follow-up suggestions based on the top factors.",
     reportFailed: "The advisory report could not be generated.",
     followTitle: "Suggested follow-up (from the top factors)",
@@ -117,6 +122,9 @@ export const STR = {
     dropText: "اسحب ملف CSV أو Excel إلى هنا أو اضغط لاختياره. كل صف يمثّل طالباً ويجب أن يحتوي على أعمدة النموذج الـ 36. عمود الرقم أو الاسم اختياري.",
     dropBtn: "اختيار ملف",
     uploadAnother: "رفع ملف آخر",
+    tplBtn: "تحميل نموذج Excel الجاهز",
+    tplHint: "يوضّح جميع الأعمدة بالترتيب مع النطاق المسموح والرموز لكل حقل، ومعه مثال معبأ.",
+    noRows: "الملف لا يحتوي على أي طالب. عبّئ ورقة Students ابتداءً من الصف 2 ثم ارفعه مرة أخرى.",
     analysing: "جارٍ تحليل {0}…",
     analysed: "تم تحليل {0} طالباً",
     localParseFail: "القائمة جاهزة، لكن تعذّرت قراءة الملف في المتصفح، لذلك لن تظهر تفاصيل الطلاب.",
@@ -144,6 +152,7 @@ export const STR = {
     pickStudentB: "اختر طالباً من القائمة لعرض مؤشر الخطر وأهم العوامل والتقرير الإرشادي.",
     detailError: "تعذّر تحميل تفاصيل هذا الطالب.",
     retry: "إعادة المحاولة",
+    expand: "عرض {0} بحجم أكبر", close: "إغلاق",
 
     idLabel: "الرقم", rowLabel: "الصف",
     fAge: "العمر", fFees: "الرسوم", fSch: "منحة", fPass2: "نجاح الفصل الثاني", fCourse: "التخصص",
@@ -165,6 +174,7 @@ export const STR = {
     sem1: "الفصل الأول", sem2: "الفصل الثاني", enrolled: "مواد مسجّلة", approved: "مواد ناجحة", gradeOf: "المعدل {0} / 20",
 
     reportTitle: "التقرير الإرشادي",
+    reportLoading: "جارٍ كتابة التقرير…",
     llmOff: "خدمة التقرير الذكي غير متصلة بعد، لذلك يعرض هذا القسم اقتراحات متابعة بناءً على أهم العوامل.",
     reportFailed: "تعذّر إنشاء التقرير الإرشادي.",
     followTitle: "متابعة مقترحة (بناءً على أهم العوامل)",

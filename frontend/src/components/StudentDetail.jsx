@@ -6,9 +6,14 @@ import RiskPill from "./RiskPill";
 import Gauge from "./charts/Gauge";
 import ShapChart from "./charts/ShapChart";
 import SemesterChart from "./charts/SemesterChart";
+import Expandable from "./Expandable";
 
 // Results survive re-selecting the same student during a session.
+// Reports are cached per language, so switching back and forth does not call the LLM again.
 const cache = new Map();
+const reportCache = new Map();
+const reportKey = (cacheKey, lang) => `${cacheKey}|${lang}`;
+const settle = (promise) => promise.then((r) => ({ ok: r }), (e) => ({ err: e }));
 
 const CLASS_ORDER = ["Dropout", "Enrolled", "Graduate"];
 const CLASS_STYLE = {
@@ -21,9 +26,11 @@ const num = (row, name) => Number(row?.[name] ?? 0) || 0;
 
 /** Loads /dropout-prediction/predict and /report for one student and renders the full panel. */
 export default function StudentDetail({ cacheKey, payload, payloadError, row, title, subtitle }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [state, setState] = useState(() => cache.get(cacheKey) || { status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  // {lang, report, reportError} or {lang, loading: true}
+  const [rep, setRep] = useState(() => reportCache.get(reportKey(cacheKey, lang)) || null);
 
   useEffect(() => {
     if (payloadError) return undefined;
@@ -31,16 +38,20 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
     if (hit && hit.status === "ok" && attempt === 0) { setState(hit); return undefined; }
     const ctrl = new AbortController();
     setState({ status: "loading" });
+    setRep({ lang, loading: true });
     (async () => {
       try {
         const [prediction, report] = await Promise.all([
           predictStudent(payload, ctrl.signal),
-          getReport(payload, ctrl.signal).then((r) => ({ ok: r }), (e) => ({ err: e })),
+          settle(getReport(payload, lang, ctrl.signal)),
         ]);
         if (report.err && report.err.name === "AbortError") return;
-        const next = { status: "ok", prediction, report: report.ok || null, reportError: report.err || null };
+        const next = { status: "ok", prediction };
+        const r = { lang, report: report.ok || null, reportError: report.err || null };
         cache.set(cacheKey, next);
+        if (report.ok) reportCache.set(reportKey(cacheKey, lang), r);
         setState(next);
+        setRep(r);
       } catch (e) {
         if (e && e.name === "AbortError") return;
         setState({ status: "error", error: e });
@@ -50,6 +61,23 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
     // payload is derived from cacheKey; re-running only on key/attempt avoids refetch loops.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cacheKey, attempt, payloadError]);
+
+  // The prediction does not depend on the language, so a language switch only refetches the report.
+  useEffect(() => {
+    if (payloadError || state.status !== "ok" || (rep && rep.lang === lang)) return undefined;
+    const hit = reportCache.get(reportKey(cacheKey, lang));
+    if (hit) { setRep(hit); return undefined; }
+    const ctrl = new AbortController();
+    setRep({ lang, loading: true });
+    settle(getReport(payload, lang, ctrl.signal)).then((report) => {
+      if (report.err && report.err.name === "AbortError") return;
+      const r = { lang, report: report.ok || null, reportError: report.err || null };
+      if (report.ok) reportCache.set(reportKey(cacheKey, lang), r);
+      setRep(r);
+    });
+    return () => ctrl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, state.status, cacheKey, payloadError]);
 
   const p = state.status === "ok" ? state.prediction.dropout_probability : null;
   const head = (
@@ -87,7 +115,8 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
     );
   }
 
-  const { prediction, report, reportError } = state;
+  const { prediction } = state;
+  const reportLoading = !rep || rep.loading || rep.lang !== lang;
   return (
     <div className="detail">
       {head}
@@ -96,15 +125,16 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
         <FactorsCard factors={prediction.top_factors || []} row={row} />
       </div>
       <div className="d-grid">
-        <div className="panel card">
+        <Expandable className="panel card" title={t("semTitle")}>
           <h3>{t("semTitle")}</h3>
           <div className="hint">{t("semHint")}</div>
           <SemesterChart
             s1={{ enrolled: num(row, "Curricular units 1st sem (enrolled)"), approved: num(row, "Curricular units 1st sem (approved)"), grade: num(row, "Curricular units 1st sem (grade)") }}
             s2={{ enrolled: num(row, "Curricular units 2nd sem (enrolled)"), approved: num(row, "Curricular units 2nd sem (approved)"), grade: num(row, "Curricular units 2nd sem (grade)") }}
           />
-        </div>
-        <ReportCard prediction={prediction} report={report} reportError={reportError} row={row} />
+        </Expandable>
+        <ReportCard prediction={prediction} loading={reportLoading}
+                    report={reportLoading ? null : rep.report} reportError={reportLoading ? null : rep.reportError} row={row} />
       </div>
     </div>
   );
@@ -132,7 +162,7 @@ function RiskCard({ prediction }) {
   const style = (c) => CLASS_STYLE[c] || [null, "--neutral-bar"];
   const label = (c) => (style(c)[0] ? t(style(c)[0]) : c);
   return (
-    <div className="panel card">
+    <Expandable className="panel card" title={t("gaugeTitle")}>
       <h3>{t("gaugeTitle")}</h3>
       <div className="hint">{t("gaugeHint")}</div>
       <Gauge p={prediction.dropout_probability} />
@@ -151,7 +181,7 @@ function RiskCard({ prediction }) {
           </div>
         </div>
       )}
-    </div>
+    </Expandable>
   );
 }
 
@@ -171,7 +201,7 @@ function FactorsCard({ factors, row }) {
   const items = useFactorRows(factors, row);
   const approx = items.some((f) => f.kind === "na");
   return (
-    <div className="panel card">
+    <Expandable className="panel card" title={t("factorsTitle")}>
       <h3>{t("factorsTitle")}</h3>
       <div className="hint">{approx ? t("factorsApprox") : t("factorsHint")}</div>
       {items.length === 0 ? (
@@ -198,14 +228,14 @@ function FactorsCard({ factors, row }) {
           </div>
         </>
       )}
-    </div>
+    </Expandable>
   );
 }
 
 const ACADEMIC = /Curricular|Admission|Previous qualification/;
 const FINANCE = /Tuition|Debtor|Scholarship/;
 
-function ReportCard({ prediction, report, reportError, row }) {
+function ReportCard({ prediction, loading, report, reportError, row }) {
   const { t, rtl } = useI18n();
   const items = useFactorRows(prediction.top_factors || [], row);
   const llmReady = report && report.llm_model && report.llm_model !== "unavailable";
@@ -232,12 +262,17 @@ function ReportCard({ prediction, report, reportError, row }) {
   });
 
   return (
-    <div className="panel report">
+    <Expandable className="panel report" title={t("reportTitle")}>
       <div className="sec-h" style={{ margin: 0 }}>
         <h3 style={{ fontSize: 16 }}>{t("reportTitle")}</h3>
         {llmReady && <span className="meta-chip">LLM · {report.llm_model} · {report.report_lang}</span>}
       </div>
-      {llmReady ? (
+      {loading ? (
+        <div aria-busy="true" style={{ marginTop: 12 }}>
+          <div className="hint">{t("reportLoading")}</div>
+          <div className="skeleton" style={{ height: 120, marginTop: 8 }} />
+        </div>
+      ) : llmReady ? (
         <div className="body">{report.report_text}</div>
       ) : (
         <>
@@ -254,7 +289,7 @@ function ReportCard({ prediction, report, reportError, row }) {
         </>
       )}
       <div className="disc"><span aria-hidden="true">ⓘ</span><span>{t("disclaimer")}</span></div>
-    </div>
+    </Expandable>
   );
 }
 
