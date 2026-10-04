@@ -53,7 +53,7 @@ export function predictBatch(file) {
 export const predictStudent = (payload, signal) => postJson("/dropout-prediction/predict", payload, signal);
 
 /** POST /report -> {risk_score, risk_class, shap_factors, report_text, report_lang, llm_model} */
-export const getReport = (payload, signal) => postJson("/report", payload, signal);
+export const getReport = (payload, lang, signal) => postJson(`/report?lang=${lang === "en" ? "en" : "ar"}`, payload, signal);
 
 /** Localized message for an ApiError. */
 export function errorMessage(err, t) {

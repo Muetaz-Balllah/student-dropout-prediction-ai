@@ -74,6 +74,7 @@ export const STR = {
     sem1: "1st semester", sem2: "2nd semester", enrolled: "Enrolled units", approved: "Passed units", gradeOf: "Grade {0} / 20",
 
     reportTitle: "Advisory report",
+    reportLoading: "Writing the report…",
     llmOff: "The AI report service is not connected yet, so this section shows follow-up suggestions based on the top factors.",
     reportFailed: "The advisory report could not be generated.",
     followTitle: "Suggested follow-up (from the top factors)",
@@ -173,6 +174,7 @@ export const STR = {
     sem1: "الفصل الأول", sem2: "الفصل الثاني", enrolled: "مواد مسجّلة", approved: "مواد ناجحة", gradeOf: "المعدل {0} / 20",
 
     reportTitle: "التقرير الإرشادي",
+    reportLoading: "جارٍ كتابة التقرير…",
     llmOff: "خدمة التقرير الذكي غير متصلة بعد، لذلك يعرض هذا القسم اقتراحات متابعة بناءً على أهم العوامل.",
     reportFailed: "تعذّر إنشاء التقرير الإرشادي.",
     followTitle: "متابعة مقترحة (بناءً على أهم العوامل)",
