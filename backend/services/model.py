@@ -10,12 +10,14 @@ It provides three public functions, which are the feature's inference API:
 * :func:`predict_batch`         - dropout probability for many students at once.
 * :func:`explain_top_factors`   - which features pushed this one prediction up or down.
 
-The artifact (``dropout_model_sem2.joblib``, written by ``python -m ml.train``)
-is loaded lazily, exactly once per process, and shared by all requests. It
-holds the calibrated classifier, its decision threshold, the feature list and
-an uncalibrated tree model for SHAP. The directory it is read from can be
-overridden with the ``DROPOUT_ARTIFACTS_DIR`` environment variable or by
-passing a bundle explicitly, which is what tests should do.
+Artifacts (``dropout_model_<checkpoint>.joblib``, written by ``python -m ml.train``)
+are loaded lazily, once per checkpoint per process, and shared by all requests.
+``sem2`` is the 36-feature end-of-2nd-semester model and the default. ``sem1``
+is the 30-feature end-of-1st-semester model: every 2nd-semester column is left
+out. Each artifact holds the calibrated classifier, its decision threshold, the
+feature list and an uncalibrated tree model for SHAP. The directory is read
+from ``DROPOUT_ARTIFACTS_DIR`` or by passing a bundle explicitly, which is what
+tests should do.
 """
 
 from __future__ import annotations
@@ -25,7 +27,7 @@ import math
 import os
 import threading
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -85,7 +87,12 @@ FEATURE_NAMES: list[str] = [
 # The class we report risk for. Must exist in the LabelEncoder's classes.
 POSITIVE_CLASS = "Dropout"
 
-MODEL_FILENAME = "dropout_model_sem2.joblib"
+CHECKPOINTS = ("sem2", "sem1")
+MODEL_FILENAMES = {
+    "sem2": "dropout_model_sem2.joblib",
+    "sem1": "dropout_model_sem1.joblib",
+}
+MODEL_FILENAME = MODEL_FILENAMES["sem2"]
 ARTIFACTS_DIR_ENV_VAR = "DROPOUT_ARTIFACTS_DIR"
 
 # Plausible value ranges observed in the training data. These are *soft* checks:
@@ -172,6 +179,8 @@ class DropoutModelBundle:
         explain_model: The uncalibrated tree model SHAP runs on.
         threshold: Decision threshold chosen during training.
         model_name: Which algorithm won model selection.
+        feature_names: Columns this checkpoint was trained on, in model order.
+        checkpoint: ``sem1`` or ``sem2``.
     """
 
     estimator: Any
@@ -181,6 +190,32 @@ class DropoutModelBundle:
     explain_model: Any | None = None
     threshold: float = 0.5
     model_name: str = "unknown"
+    feature_names: list[str] = field(default_factory=list)
+    checkpoint: str = "sem2"
+
+
+def normalize_checkpoint(checkpoint: str | None) -> str:
+    """Return ``sem1`` or ``sem2``. Missing means the default, ``sem2``."""
+    value = (checkpoint or "sem2").strip().lower()
+    if value not in CHECKPOINTS:
+        raise FeatureValidationError(f"checkpoint must be 'sem1' or 'sem2', got {checkpoint!r}.")
+    return value
+
+
+def features_for(checkpoint: str) -> list[str]:
+    """Feature names for one prediction point, in training order.
+
+    ``sem1`` is :data:`FEATURE_NAMES` without the six 2nd-semester columns.
+    """
+    checkpoint = normalize_checkpoint(checkpoint)
+    if checkpoint == "sem1":
+        return [name for name in FEATURE_NAMES if "2nd sem" not in name]
+    return list(FEATURE_NAMES)
+
+
+def model_feature_names(bundle: DropoutModelBundle) -> list[str]:
+    """Columns stored on the bundle, or the full sem2 list for older bundles."""
+    return list(bundle.feature_names) if bundle.feature_names else list(FEATURE_NAMES)
 
 
 def _resolve_artifacts_dir(artifacts_dir: str | Path | None = None) -> Path:
@@ -225,8 +260,12 @@ def _load_pickle(path: Path, description: str) -> Any:
         ) from exc
 
 
-def _verify_feature_contract(estimator: Any, trained: list[str] | None = None) -> None:
-    """Fail fast if FEATURE_NAMES no longer matches what the model expects.
+def _verify_feature_contract(
+    estimator: Any,
+    expected: list[str],
+    trained: list[str] | None = None,
+) -> None:
+    """Fail fast if ``expected`` no longer matches what the model expects.
 
     This is the single highest-value check in the file. If the list here drifts
     out of sync with the training code, sklearn will either raise a confusing
@@ -234,10 +273,10 @@ def _verify_feature_contract(estimator: Any, trained: list[str] | None = None) -
     once at startup turns that into one clear message at boot.
     """
     expected_count = getattr(estimator, "n_features_in_", None)
-    if expected_count is not None and expected_count != len(FEATURE_NAMES):
+    if expected_count is not None and expected_count != len(expected):
         raise ModelLoadError(
-            f"Model expects {expected_count} features but FEATURE_NAMES lists "
-            f"{len(FEATURE_NAMES)}. Update FEATURE_NAMES to match the training data."
+            f"Model expects {expected_count} features but this checkpoint lists "
+            f"{len(expected)}. Update the feature list to match the training data."
         )
 
     trained_names = trained if trained is not None else getattr(estimator, "feature_names_in_", None)
@@ -245,16 +284,16 @@ def _verify_feature_contract(estimator: Any, trained: list[str] | None = None) -
         # Model was fitted on a numpy array, so names cannot be cross-checked.
         logger.warning(
             "Model has no feature_names_in_; column order cannot be verified "
-            "and is trusted to match FEATURE_NAMES."
+            "and is trusted to match the checkpoint feature list."
         )
         return
 
     trained = list(trained_names)
-    if trained != FEATURE_NAMES:
-        missing = [n for n in trained if n not in FEATURE_NAMES]
-        unexpected = [n for n in FEATURE_NAMES if n not in trained]
+    if trained != expected:
+        missing = [n for n in trained if n not in expected]
+        unexpected = [n for n in expected if n not in trained]
         detail = f"missing={missing}, unexpected={unexpected}" if (missing or unexpected) else "order differs"
-        raise ModelLoadError(f"FEATURE_NAMES does not match the trained model ({detail}).")
+        raise ModelLoadError(f"Checkpoint feature list does not match the trained model ({detail}).")
 
 
 def _build_explainer(explain_model: Any) -> Any | None:
@@ -281,41 +320,49 @@ def _build_explainer(explain_model: Any) -> Any | None:
     return explainer
 
 
-def load_model_bundle(artifacts_dir: str | Path | None = None) -> DropoutModelBundle:
-    """Load and validate the artifacts from disk.
+def load_model_bundle(
+    artifacts_dir: str | Path | None = None,
+    checkpoint: str = "sem2",
+) -> DropoutModelBundle:
+    """Load and validate one checkpoint's artifact from disk.
 
     This is a plain function with no global state, so a test can call it
     directly against a fixture directory. Use :func:`get_model_bundle` in
     application code to get the shared, cached instance instead.
 
     Args:
-        artifacts_dir: Directory holding the .joblib artifact. Defaults to the
+        artifacts_dir: Directory holding the .joblib artifacts. Defaults to the
             ``DROPOUT_ARTIFACTS_DIR`` env var, then the bundled path.
+        checkpoint: ``sem2`` (default, 36 features) or ``sem1`` (30 features).
 
     Returns:
         A fully validated :class:`DropoutModelBundle`.
 
     Raises:
         ModelLoadError: If a file is missing, unreadable, or inconsistent with
-            ``FEATURE_NAMES``.
+            the checkpoint's feature list.
+        FeatureValidationError: If ``checkpoint`` is not ``sem1`` or ``sem2``.
     """
+    checkpoint = normalize_checkpoint(checkpoint)
+    expected = features_for(checkpoint)
+    filename = MODEL_FILENAMES[checkpoint]
     directory = _resolve_artifacts_dir(artifacts_dir)
-    logger.info("Loading dropout model artifacts from '%s'.", directory)
+    logger.info("Loading %s dropout model from '%s'.", checkpoint, directory)
 
-    artifact = _load_pickle(directory / MODEL_FILENAME, "Dropout model")
+    artifact = _load_pickle(directory / filename, f"Dropout model ({checkpoint})")
     if not isinstance(artifact, dict) or "model" not in artifact:
         raise ModelLoadError(
-            f"'{MODEL_FILENAME}' is not a training artifact. Re-run `python -m ml.train`."
+            f"'{filename}' is not a training artifact. Re-run `python -m ml.train`."
         )
     estimator = artifact["model"]
 
     if not hasattr(estimator, "predict_proba"):
         raise ModelLoadError(
             f"Loaded object of type {type(estimator).__name__} has no predict_proba(); "
-            f"'{MODEL_FILENAME}' does not contain a usable classifier."
+            f"'{filename}' does not contain a usable classifier."
         )
 
-    _verify_feature_contract(estimator, artifact.get("features"))
+    _verify_feature_contract(estimator, expected, artifact.get("features"))
     # Training encodes Graduate as 0 and Dropout as 1, so predict_proba column 1 is Dropout.
     class_labels = list(artifact.get("classes", ["Graduate", POSITIVE_CLASS]))
     if POSITIVE_CLASS not in class_labels:
@@ -330,11 +377,14 @@ def load_model_bundle(artifacts_dir: str | Path | None = None) -> DropoutModelBu
         explain_model=explain_model,
         threshold=float(artifact.get("threshold", 0.5)),
         model_name=str(artifact.get("model_name", "unknown")),
+        feature_names=expected,
+        checkpoint=checkpoint,
     )
     logger.info(
-        "Dropout model loaded: %s, %d features, classes=%s.",
+        "Dropout model loaded: %s %s, %d features, classes=%s.",
+        checkpoint,
         bundle.model_name,
-        len(FEATURE_NAMES),
+        len(expected),
         class_labels,
     )
     return bundle
@@ -344,57 +394,74 @@ def load_model_bundle(artifacts_dir: str | Path | None = None) -> DropoutModelBu
 # Process-wide singleton
 # ---------------------------------------------------------------------------
 
-_bundle: DropoutModelBundle | None = None
+_bundles: dict[str, DropoutModelBundle] = {}
 # FastAPI runs `def` endpoints in a thread pool, so two requests can hit a cold
-# cache at the same time. The lock makes sure we deserialise the model once
+# cache at the same time. The lock makes sure we deserialise each checkpoint once
 # rather than once per concurrent request.
 _bundle_lock = threading.Lock()
 
 
-def get_model_bundle() -> DropoutModelBundle:
-    """Return the shared bundle, loading it on first use (thread-safe).
+def get_model_bundle(checkpoint: str = "sem2") -> DropoutModelBundle:
+    """Return the shared bundle for one checkpoint, loading it on first use.
 
     Loading is lazy rather than at import time so that a missing artifact
     surfaces as a handled error on the request (or at explicit warm-up) instead
-    of crashing the whole process during ``import``.
+    of crashing the whole process during ``import``. A missing ``sem1`` file
+    does not stop ``sem2`` requests.
     """
-    global _bundle
-    if _bundle is None:  # fast path: no lock once loaded
+    checkpoint = normalize_checkpoint(checkpoint)
+    cached = _bundles.get(checkpoint)
+    if cached is None:  # fast path: no lock once this checkpoint is loaded
         with _bundle_lock:
-            if _bundle is None:  # re-check: another thread may have won the race
-                _bundle = load_model_bundle()
-    return _bundle
+            cached = _bundles.get(checkpoint)
+            if cached is None:  # re-check: another thread may have won the race
+                cached = load_model_bundle(checkpoint=checkpoint)
+                _bundles[checkpoint] = cached
+    return cached
 
 
-def set_model_bundle(bundle: DropoutModelBundle | None) -> None:
-    """Replace the shared bundle. Intended for tests and warm-up only."""
-    global _bundle
+def set_model_bundle(bundle: DropoutModelBundle | None, checkpoint: str | None = None) -> None:
+    """Replace one cached checkpoint. Intended for tests and warm-up only.
+
+    ``set_model_bundle(None)`` clears every cached checkpoint.
+    """
     with _bundle_lock:
-        _bundle = bundle
+        if bundle is None and checkpoint is None:
+            _bundles.clear()
+            return
+        key = normalize_checkpoint(checkpoint or getattr(bundle, "checkpoint", None) or "sem2")
+        if bundle is None:
+            _bundles.pop(key, None)
+        else:
+            _bundles[key] = bundle
 
 
 def reset_model_bundle() -> None:
-    """Drop the cached bundle so the next call reloads from disk."""
+    """Drop every cached bundle so the next call reloads from disk."""
     set_model_bundle(None)
 
 
-def warmup() -> DropoutModelBundle:
-    """Eagerly load the artifacts, e.g. from a FastAPI startup hook.
+def warmup(checkpoint: str = "sem2") -> DropoutModelBundle:
+    """Eagerly load one checkpoint, e.g. from a FastAPI startup hook.
 
     Moves the ~1s load cost and any configuration error to boot time, so the
     first real user does not pay for it and a broken deployment fails loudly.
     """
-    return get_model_bundle()
+    return get_model_bundle(checkpoint)
 
 
-def _resolve(bundle: DropoutModelBundle | None) -> DropoutModelBundle:
-    """Use the injected bundle if given, otherwise the shared one."""
-    return bundle if bundle is not None else get_model_bundle()
+def _resolve(bundle: DropoutModelBundle | None, checkpoint: str = "sem2") -> DropoutModelBundle:
+    """Use the injected bundle if given, otherwise the shared one for ``checkpoint``."""
+    return bundle if bundle is not None else get_model_bundle(checkpoint)
 
 
-def decision_threshold(*, bundle: DropoutModelBundle | None = None) -> float:
+def decision_threshold(
+    *,
+    bundle: DropoutModelBundle | None = None,
+    checkpoint: str = "sem2",
+) -> float:
     """The cutoff chosen in training (max Dropout F1 on out-of-fold predictions)."""
-    return _resolve(bundle).threshold
+    return _resolve(bundle, checkpoint).threshold
 
 
 # ---------------------------------------------------------------------------
@@ -417,14 +484,14 @@ def _coerce_to_float(value: Any, feature_name: str) -> float:
     )
 
 
-def _check_soft_ranges(values: Sequence[float]) -> None:
+def _check_soft_ranges(values: Sequence[float], feature_names: Sequence[str]) -> None:
     """Log (do not reject) values outside the ranges seen during training.
 
     A tree model cannot extrapolate: an age of 9999 is simply routed down the
     same branch as the oldest student it ever saw, producing a confident-looking
     number from nonsense input. Logging makes that detectable after the fact.
     """
-    for name, value in zip(FEATURE_NAMES, values):
+    for name, value in zip(feature_names, values):
         low, high = SOFT_RANGES.get(name, (None, None))
         if low is not None and not (low <= value <= high):
             logger.warning("Feature '%s'=%s is outside the expected range [%s, %s].", name, value, low, high)
@@ -432,11 +499,16 @@ def _check_soft_ranges(values: Sequence[float]) -> None:
             logger.warning("Feature '%s'=%s is expected to be 0 or 1.", name, value)
 
 
-def validate_feature_values(feature_values: Sequence[Any]) -> list[float]:
+def validate_feature_values(
+    feature_values: Sequence[Any],
+    feature_names: Sequence[str] | None = None,
+) -> list[float]:
     """Check a single student's raw feature list and return clean floats.
 
     Args:
-        feature_values: Values ordered exactly as :data:`FEATURE_NAMES`.
+        feature_values: Values ordered exactly as ``feature_names``.
+        feature_names: Column order for this checkpoint. Defaults to the
+            36-feature sem2 list.
 
     Returns:
         The same values as floats, ready to build a DataFrame from.
@@ -444,45 +516,70 @@ def validate_feature_values(feature_values: Sequence[Any]) -> list[float]:
     Raises:
         FeatureValidationError: On wrong length, non-numeric values, or NaN/inf.
     """
+    names = list(feature_names) if feature_names is not None else FEATURE_NAMES
     # A str is technically a Sequence but is never valid input here, and numpy
     # arrays / pandas Series are valid but are not registered as Sequence.
     is_sequence = isinstance(feature_values, (Sequence, np.ndarray, pd.Series))
     if isinstance(feature_values, (str, bytes)) or not is_sequence:
         raise FeatureValidationError(
-            f"Expected a sequence of {len(FEATURE_NAMES)} feature values, "
+            f"Expected a sequence of {len(names)} feature values, "
             f"got {type(feature_values).__name__}."
         )
 
-    if len(feature_values) != len(FEATURE_NAMES):
+    if len(feature_values) != len(names):
         raise FeatureValidationError(
-            f"Expected {len(FEATURE_NAMES)} feature values in FEATURE_NAMES order, "
+            f"Expected {len(names)} feature values in model order, "
             f"got {len(feature_values)}."
         )
 
-    cleaned = [_coerce_to_float(v, name) for name, v in zip(FEATURE_NAMES, feature_values)]
+    cleaned = [_coerce_to_float(v, name) for name, v in zip(names, feature_values)]
 
     # NaN is rejected rather than passed through: current scikit-learn versions
     # accept NaN in a fitted forest and return a normal-looking probability, so
     # a missing field would quietly become a confident prediction.
     invalid = [
-        FEATURE_NAMES[i] for i, v in enumerate(cleaned) if math.isnan(v) or math.isinf(v)
+        names[i] for i, v in enumerate(cleaned) if math.isnan(v) or math.isinf(v)
     ]
     if invalid:
         raise FeatureValidationError(
             f"Features must be finite numbers; got NaN or infinity for: {', '.join(invalid)}."
         )
 
-    _check_soft_ranges(cleaned)
+    _check_soft_ranges(cleaned, names)
     return cleaned
 
 
-def build_feature_frame(feature_values: Sequence[Any]) -> pd.DataFrame:
+def _align_feature_values(feature_values: Sequence[Any], feature_names: Sequence[str]) -> list[Any]:
+    """Project a full 36-value form onto the columns one checkpoint uses.
+
+    A list that already matches ``feature_names`` is returned as-is. A list in
+    :data:`FEATURE_NAMES` order (the API body) is subset to this checkpoint,
+    which is how a sem2 payload is scored by the sem1 model.
+    """
+    names = list(feature_names)
+    if len(feature_values) == len(names):
+        return list(feature_values)
+    if len(feature_values) == len(FEATURE_NAMES):
+        by_name = dict(zip(FEATURE_NAMES, feature_values))
+        if all(name in by_name for name in names):
+            return [by_name[name] for name in names]
+    raise FeatureValidationError(
+        f"Expected {len(names)} feature values in model order, or {len(FEATURE_NAMES)} "
+        f"in FEATURE_NAMES order, got {len(feature_values)}."
+    )
+
+
+def build_feature_frame(
+    feature_values: Sequence[Any],
+    feature_names: Sequence[str] | None = None,
+) -> pd.DataFrame:
     """Turn one validated feature list into a single-row DataFrame.
 
-    Always constructed with ``columns=FEATURE_NAMES`` so the column order the
-    model was fitted on is reproduced exactly; sklearn rejects a reordered frame.
+    Always constructed with the checkpoint's column order so the frame matches
+    what the model was fitted on; sklearn rejects a reordered frame.
     """
-    frame = pd.DataFrame([validate_feature_values(feature_values)], columns=FEATURE_NAMES)
+    names = list(feature_names) if feature_names is not None else FEATURE_NAMES
+    frame = pd.DataFrame([validate_feature_values(feature_values, names)], columns=names)
     return _with_training_dtypes(frame)
 
 
@@ -502,32 +599,39 @@ def _with_training_dtypes(frame: pd.DataFrame) -> pd.DataFrame:
     return frame.astype({c: "int64" for c in int_columns})
 
 
-def prepare_batch_frame(df: pd.DataFrame) -> pd.DataFrame:
+def prepare_batch_frame(
+    df: pd.DataFrame,
+    feature_names: Sequence[str] | None = None,
+) -> pd.DataFrame:
     """Select, order, and validate the model columns out of an uploaded table.
 
     Args:
         df: An arbitrary DataFrame, typically parsed from a user's CSV/Excel
             upload. Extra columns are ignored.
+        feature_names: Columns required by this checkpoint. Defaults to the
+            36-feature sem2 list. The sem1 model does not require 2nd-semester
+            columns.
 
     Returns:
-        A numeric DataFrame with exactly :data:`FEATURE_NAMES` as columns, in order.
+        A numeric DataFrame with exactly ``feature_names`` as columns, in order.
 
     Raises:
         FeatureValidationError: If the table is empty, columns are missing, or
             any required cell is non-numeric, NaN or infinite.
     """
+    names = list(feature_names) if feature_names is not None else FEATURE_NAMES
     if not isinstance(df, pd.DataFrame):
         raise FeatureValidationError(f"Expected a pandas DataFrame, got {type(df).__name__}.")
     if df.empty:
         raise FeatureValidationError("The uploaded file contains no rows.")
 
-    missing = [name for name in FEATURE_NAMES if name not in df.columns]
+    missing = [name for name in names if name not in df.columns]
     if missing:
         raise FeatureValidationError(
             f"The uploaded file is missing {len(missing)} required column(s): {', '.join(missing)}."
         )
 
-    features = df.loc[:, FEATURE_NAMES]
+    features = df.loc[:, names]
 
     # `errors="coerce"` turns unparseable text into NaN, so the NaN check below
     # catches bad text and genuinely empty cells in one pass.
@@ -559,13 +663,16 @@ def predict_probabilities(
     feature_values: list,
     *,
     bundle: DropoutModelBundle | None = None,
+    checkpoint: str = "sem2",
 ) -> dict[str, float]:
     """Predict the probability of each class for one student.
 
     Args:
-        feature_values: 36 values ordered exactly as :data:`FEATURE_NAMES`.
+        feature_values: Values in this checkpoint's order, or the full 36-value
+            :data:`FEATURE_NAMES` order (2nd-semester columns are ignored for sem1).
         bundle: Optional pre-loaded bundle, for tests. Keyword-only so existing
             positional callers are unaffected.
+        checkpoint: ``sem2`` (default) or ``sem1``. Ignored when ``bundle`` is set.
 
     Returns:
         A mapping of class name to probability, e.g. ``{"Dropout": 0.87, "Graduate": 0.13}``.
@@ -574,8 +681,9 @@ def predict_probabilities(
         FeatureValidationError: If the input is the wrong shape or not numeric.
         ModelLoadError: If the artifacts cannot be loaded.
     """
-    model = _resolve(bundle)
-    input_df = build_feature_frame(feature_values)
+    model = _resolve(bundle, checkpoint)
+    names = model_feature_names(model)
+    input_df = build_feature_frame(_align_feature_values(feature_values, names), names)
 
     try:
         probabilities = model.estimator.predict_proba(input_df)[0]
@@ -591,6 +699,7 @@ def predict_batch(
     df: pd.DataFrame,
     *,
     bundle: DropoutModelBundle | None = None,
+    checkpoint: str = "sem2",
 ) -> np.ndarray:
     """Predict the dropout probability for every row of a table.
 
@@ -599,8 +708,10 @@ def predict_batch(
     is paid once instead of N times.
 
     Args:
-        df: Table containing at least the :data:`FEATURE_NAMES` columns.
+        df: Table containing at least this checkpoint's columns. Extra columns,
+            including 2nd-semester fields when ``checkpoint`` is ``sem1``, are ignored.
         bundle: Optional pre-loaded bundle, for tests.
+        checkpoint: ``sem2`` (default) or ``sem1``. Ignored when ``bundle`` is set.
 
     Returns:
         A 1-D array of dropout probabilities, one per input row, in input order.
@@ -609,8 +720,8 @@ def predict_batch(
         FeatureValidationError: If columns are missing or cells are unusable.
         ModelLoadError: If the artifacts cannot be loaded.
     """
-    model = _resolve(bundle)
-    features = prepare_batch_frame(df)
+    model = _resolve(bundle, checkpoint)
+    features = prepare_batch_frame(df, model_feature_names(model))
 
     try:
         probabilities = model.estimator.predict_proba(features)
@@ -653,9 +764,10 @@ def _shap_contributions(
     if values.ndim > 1:
         values = values[:, model.dropout_index]
 
-    if values.shape[0] != len(FEATURE_NAMES):
+    names = model_feature_names(model)
+    if values.shape[0] != len(names):
         logger.warning(
-            "SHAP returned %d values for %d features; ignoring.", values.shape[0], len(FEATURE_NAMES)
+            "SHAP returned %d values for %d features; ignoring.", values.shape[0], len(names)
         )
         return None
     return values
@@ -673,7 +785,7 @@ def _importance_contributions(model: DropoutModelBundle) -> np.ndarray | None:
     if importances is None:
         return None
     values = np.asarray(importances, dtype=float)
-    return values if values.shape[0] == len(FEATURE_NAMES) else None
+    return values if values.shape[0] == len(model_feature_names(model)) else None
 
 
 def explain_top_factors(
@@ -681,6 +793,7 @@ def explain_top_factors(
     top_n: int = 3,
     *,
     bundle: DropoutModelBundle | None = None,
+    checkpoint: str = "sem2",
 ) -> list[dict]:
     """Return the ``top_n`` features that most affected this student's risk.
 
@@ -689,17 +802,20 @@ def explain_top_factors(
     importances and marks the result ``approximate``.
 
     Args:
-        feature_values: 36 values ordered exactly as :data:`FEATURE_NAMES`.
+        feature_values: Values in this checkpoint's order, or the full 36-value
+            :data:`FEATURE_NAMES` order.
         top_n: How many factors to return; clamped to at least 1.
         bundle: Optional pre-loaded bundle, for tests.
+        checkpoint: ``sem2`` (default) or ``sem1``. Ignored when ``bundle`` is set.
 
     Returns:
         A list of dicts with keys ``factor``, ``impact``, ``direction`` and
         ``approximate``. Never raises for explanation-only problems; it returns
         an empty list if no explanation can be produced at all.
     """
-    model = _resolve(bundle)
-    input_df = build_feature_frame(feature_values)
+    model = _resolve(bundle, checkpoint)
+    names = model_feature_names(model)
+    input_df = build_feature_frame(_align_feature_values(feature_values, names), names)
     top_n = max(1, int(top_n))
 
     values = _shap_contributions(model, input_df)
@@ -711,7 +827,7 @@ def explain_top_factors(
         return []
 
     # Rank by magnitude: the biggest push matters most, in either direction.
-    ranked = sorted(zip(FEATURE_NAMES, values), key=lambda item: abs(item[1]), reverse=True)
+    ranked = sorted(zip(names, values), key=lambda item: abs(item[1]), reverse=True)
 
     factors: list[dict] = []
     for name, impact in ranked[:top_n]:

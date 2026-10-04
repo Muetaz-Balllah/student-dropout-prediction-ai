@@ -73,6 +73,47 @@ def test_batch_upload_scores_every_row(client, students):
     assert body["total_students"] == 25
 
 
+SEM2_FIELDS = (
+    "Curricular_units_2nd_sem_credited",
+    "Curricular_units_2nd_sem_enrolled",
+    "Curricular_units_2nd_sem_evaluations",
+    "Curricular_units_2nd_sem_approved",
+    "Curricular_units_2nd_sem_grade",
+    "Curricular_units_2nd_sem_without_evaluations",
+)
+
+
+def test_sem1_checkpoint_scores_without_second_semester_fields(client, students):
+    if not artifact_path("sem1").exists():
+        pytest.skip("sem1 artifact missing")
+    body = payload(students.iloc[0])
+    scored = client.post("/dropout-prediction/predict?checkpoint=sem1", json=body)
+    assert scored.status_code == 200
+    assert 0 <= scored.json()["dropout_probability"] <= 1
+    assert len(scored.json()["top_factors"]) == 3
+    assert all("2nd sem" not in factor["factor"] for factor in scored.json()["top_factors"])
+
+    for key in SEM2_FIELDS:
+        body.pop(key)
+    early = client.post("/dropout-prediction/predict?checkpoint=sem1", json=body)
+    assert early.status_code == 200
+    late = client.post("/dropout-prediction/predict", json=body)
+    assert late.status_code == 400
+
+
+def test_sem1_batch_ignores_missing_second_semester_columns(client, students):
+    if not artifact_path("sem1").exists():
+        pytest.skip("sem1 artifact missing")
+    frame = students.drop(columns="target").head(5)
+    frame = frame.loc[:, [column for column in frame.columns if "2nd sem" not in column]]
+    csv = frame.to_csv(index=False).encode()
+    files = {"file": ("s.csv", csv, "text/csv")}
+    body = client.post("/dropout-prediction/predict-batch?checkpoint=sem1", files=files).json()
+    assert body["total_students"] == 5
+    rejected = client.post("/dropout-prediction/predict-batch", files=files)
+    assert rejected.status_code == 400
+
+
 def test_report_falls_back_without_llm_key(client, students, monkeypatch):
     monkeypatch.setattr("llm.client.config.GROQ_API_KEY", "")
     monkeypatch.setattr("llm.client.config.OPENAI_API_KEY", "")

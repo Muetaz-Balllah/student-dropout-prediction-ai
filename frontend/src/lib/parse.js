@@ -49,11 +49,16 @@ export async function readFile(file) {
 
 export const isNumeric = (v) => v !== "" && v !== null && v !== undefined && Number.isFinite(Number(v));
 
+/** Columns the chosen model actually reads. sem1 drops every 2nd-semester field. */
+export function featuresFor(checkpoint) {
+  return checkpoint === "sem1" ? FEATURES.filter((f) => f.group !== "gSem2") : FEATURES;
+}
+
 /** Row keyed by dataset column -> StudentFeatures JSON. Throws with .columns listing bad cells. */
-export function toPayload(row) {
+export function toPayload(row, checkpoint = "sem2") {
   const payload = {};
   const bad = [];
-  for (const f of FEATURES) {
+  for (const f of featuresFor(checkpoint)) {
     const v = row[f.name];
     if (!isNumeric(v)) bad.push(f.name);
     else payload[f.key] = Number(v);
@@ -66,7 +71,8 @@ export function toPayload(row) {
   return payload;
 }
 
-export const missingColumns = (headers) => FEATURES.map((f) => f.name).filter((n) => !headers.includes(n));
+export const missingColumns = (headers, checkpoint = "sem2") =>
+  featuresFor(checkpoint).map((f) => f.name).filter((n) => !headers.includes(n));
 
 const norm = (v) => String(v ?? "").trim().replace(/\.0+$/, "");
 const firstIn = (headers, list) => list.find((c) => headers.includes(c)) || null;

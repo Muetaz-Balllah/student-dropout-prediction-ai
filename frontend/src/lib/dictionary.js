@@ -20,6 +20,7 @@ export const STR = {
 
     dropTitle: "Upload a student file",
     dropText: "Drop a CSV or Excel file here, or click to choose one. Each row is a student and must include the 36 model columns. An ID or Name column is optional.",
+    dropTextSem1: "Drop a CSV or Excel file here, or click to choose one. Each row must include the 30 first-semester columns. Second-semester columns are not required.",
     dropBtn: "Choose file",
     uploadAnother: "Upload another file",
     tplBtn: "Download the Excel template",
@@ -34,6 +35,14 @@ export const STR = {
     kTotal: "Total students", kTotalSub: "in the uploaded file",
     kHigh: "High risk", kMid: "Medium risk", kLow: "Low risk",
     kSubHigh: "{0} of the batch · ≥ 70%", kSubMid: "{0} of the batch · 40–70%", kSubLow: "{0} of the batch · below 40%",
+
+    exportTitle: "Students at dropout risk",
+    exportHint: "{0} students at medium or high risk · {1} high · {2} medium",
+    exportExcel: "Download Excel",
+    exportPdf: "Download PDF",
+    exportFail: "The file could not be created.",
+    colName: "Name", colId: "ID", colRow: "Row", colProb: "Risk %", colLevel: "Level",
+    colCourse: "Course", colFees: "Tuition", colPass1: "1st sem passed", colPass2: "2nd sem passed",
 
     distTitle: "Batch distribution by dropout probability",
     distHint: "Each bar is a 5-point range · click a bar to filter the list",
@@ -55,7 +64,7 @@ export const STR = {
     expand: "Open {0} in a larger view", close: "Close",
 
     idLabel: "ID", rowLabel: "Row",
-    fAge: "Age", fFees: "Tuition", fSch: "Scholarship", fPass2: "2nd sem passed", fCourse: "Course",
+    fAge: "Age", fFees: "Tuition", fSch: "Scholarship", fPass1: "1st sem passed", fPass2: "2nd sem passed", fCourse: "Course",
 
     lvHigh: "High", lvMid: "Medium", lvLow: "Low",
 
@@ -85,6 +94,12 @@ export const STR = {
     disclaimer: "This is a statistical risk indicator based on academic patterns, not a final judgement about the student.",
 
     formTitle: "Student data", formHint: "All 36 model fields",
+    formHintSem1: "30 fields for the 1st-semester model",
+    checkpointTitle: "Prediction model",
+    checkpointSem2: "End of 2nd semester",
+    checkpointSem2Hint: "Soft voting ensemble · uses 2nd-semester results",
+    checkpointSem1: "End of 1st semester",
+    checkpointSem1Hint: "Stacking ensemble · early warning, before 2nd-semester results",
     gPersonal: "Personal", gAcademic: "Admission & background", gFamily: "Family background (dataset codes)",
     gFinance: "Financial", gSem1: "1st semester", gSem2: "2nd semester", gEcon: "Economic indicators at enrolment",
     codeHint: "Code from the dataset documentation",
@@ -120,6 +135,7 @@ export const STR = {
 
     dropTitle: "ارفع ملف الطلاب",
     dropText: "اسحب ملف CSV أو Excel إلى هنا أو اضغط لاختياره. كل صف يمثّل طالباً ويجب أن يحتوي على أعمدة النموذج الـ 36. عمود الرقم أو الاسم اختياري.",
+    dropTextSem1: "اسحب ملف CSV أو Excel إلى هنا أو اضغط لاختياره. كل صف يجب أن يحتوي على أعمدة الفصل الأول الـ 30. أعمدة الفصل الثاني غير مطلوبة.",
     dropBtn: "اختيار ملف",
     uploadAnother: "رفع ملف آخر",
     tplBtn: "تحميل نموذج Excel الجاهز",
@@ -134,6 +150,14 @@ export const STR = {
     kTotal: "إجمالي الطلاب", kTotalSub: "في الملف المرفوع",
     kHigh: "خطر مرتفع", kMid: "خطر متوسط", kLow: "خطر منخفض",
     kSubHigh: "{0} من الدفعة · ≥ 70%", kSubMid: "{0} من الدفعة · 40–70%", kSubLow: "{0} من الدفعة · أقل من 40%",
+
+    exportTitle: "الطلاب المعرّضون لخطر التسرّب",
+    exportHint: "{0} طالباً بخطر متوسط أو مرتفع · {1} مرتفع · {2} متوسط",
+    exportExcel: "تنزيل Excel",
+    exportPdf: "تنزيل PDF",
+    exportFail: "تعذّر إنشاء الملف.",
+    colName: "الاسم", colId: "الرقم", colRow: "الصف", colProb: "نسبة الخطر", colLevel: "المستوى",
+    colCourse: "التخصص", colFees: "الرسوم", colPass1: "نجاح الفصل الأول", colPass2: "نجاح الفصل الثاني",
 
     distTitle: "توزيع الدفعة حسب احتمال التسرّب",
     distHint: "كل عمود يمثّل نطاق 5 نقاط · اضغط على عمود لتصفية القائمة",
@@ -155,7 +179,7 @@ export const STR = {
     expand: "عرض {0} بحجم أكبر", close: "إغلاق",
 
     idLabel: "الرقم", rowLabel: "الصف",
-    fAge: "العمر", fFees: "الرسوم", fSch: "منحة", fPass2: "نجاح الفصل الثاني", fCourse: "التخصص",
+    fAge: "العمر", fFees: "الرسوم", fSch: "منحة", fPass1: "نجاح الفصل الأول", fPass2: "نجاح الفصل الثاني", fCourse: "التخصص",
 
     lvHigh: "مرتفع", lvMid: "متوسط", lvLow: "منخفض",
 
@@ -185,6 +209,12 @@ export const STR = {
     disclaimer: "هذا مؤشر خطر إحصائي بناءً على النمط الأكاديمي، وليس تصنيفاً نهائياً لحالة الطالب.",
 
     formTitle: "بيانات الطالب", formHint: "حقول النموذج الـ 36 كاملة",
+    formHintSem1: "30 حقلاً لنموذج الفصل الأول",
+    checkpointTitle: "نموذج التنبؤ",
+    checkpointSem2: "نهاية الفصل الثاني",
+    checkpointSem2Hint: "تصويت ناعم · يستخدم نتائج الفصل الثاني",
+    checkpointSem1: "نهاية الفصل الأول",
+    checkpointSem1Hint: "تكديس نماذج · إنذار مبكر قبل نتائج الفصل الثاني",
     gPersonal: "البيانات الشخصية", gAcademic: "القبول والخلفية الأكاديمية", gFamily: "الخلفية الأسرية (رموز البيانات)",
     gFinance: "الوضع المالي", gSem1: "الفصل الأول", gSem2: "الفصل الثاني", gEcon: "المؤشرات الاقتصادية عند التسجيل",
     codeHint: "الرمز حسب توثيق مجموعة البيانات",

@@ -12,7 +12,7 @@ from llm.config import normalize_lang
 from services.model import decision_threshold
 
 
-async def build_report(prediction, factors, lang: str = "ar") -> ReportResponse:
+async def build_report(prediction, factors, lang: str = "ar", checkpoint: str = "sem2") -> ReportResponse:
     """Generate an Arabic or English advisory report for one prediction."""
     lang = normalize_lang(lang)
     report_text, model_name = await generate_report(
@@ -24,7 +24,7 @@ async def build_report(prediction, factors, lang: str = "ar") -> ReportResponse:
     return ReportResponse(
         risk_score=prediction.dropout_probability,
         risk_class=prediction.risk_level,
-        threshold=decision_threshold(),
+        threshold=decision_threshold(checkpoint=checkpoint),
         shap_factors=factors,
         report_text=report_text,
         report_lang=lang,

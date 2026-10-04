@@ -175,6 +175,15 @@ main.wrap { padding-block: 22px 40px; }
 .tpl-link.compact { margin: 0; padding: 9px 14px; border-radius: 10px; font-size: 14px; }
 .up-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 
+/* At-risk download */
+.export-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-top: 16px; padding: 14px 18px;
+}
+.export-bar h2 { font-size: 16px; }
+.export-bar small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.export-bar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
 /* KPIs */
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
 .kpi { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; gap: 2px; }
@@ -324,6 +333,18 @@ html.no-scroll { overflow: hidden; }
 }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
+/* Prediction-point picker (sem1 model vs sem2 model) */
+.checkpoint-panel { padding: 16px 18px; margin-bottom: 16px; }
+.checkpoint { display: flex; flex-direction: column; gap: 8px; }
+.checkpoint .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.checkpoint button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: start;
+  border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 10px 12px; cursor: pointer;
+}
+.checkpoint button small { color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1.35; }
+.checkpoint button.on { border-color: var(--brand); background: var(--brand-soft); }
+.checkpoint button:hover { border-color: var(--brand); }
+
 /* Single-student form */
 .single { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
 .single .d-grid { grid-template-columns: 1fr; }
@@ -366,4 +387,5 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   .upload .up-actions { grid-column: 1 / -1; justify-content: stretch; }
   .up-actions > * { flex: 1; justify-content: center; }
   fieldset { grid-template-columns: 1fr; }
+  .checkpoint .choices { grid-template-columns: 1fr; }
 }

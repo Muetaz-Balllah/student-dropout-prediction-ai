@@ -8,7 +8,11 @@ from pydantic import BaseModel, Field
 
 
 class StudentFeatures(BaseModel):
-    """One student, in the same order the dropout model was trained on."""
+    """One student, in the same order the sem2 dropout model was trained on.
+
+    The six 2nd-semester fields are required for ``checkpoint=sem2`` and ignored
+    for ``checkpoint=sem1``, so an early-warning request may omit them.
+    """
 
     Marital_Status: int
     Application_mode: int
@@ -37,12 +41,12 @@ class StudentFeatures(BaseModel):
     Curricular_units_1st_sem_approved: int
     Curricular_units_1st_sem_grade: float
     Curricular_units_1st_sem_without_evaluations: int
-    Curricular_units_2nd_sem_credited: int
-    Curricular_units_2nd_sem_enrolled: int
-    Curricular_units_2nd_sem_evaluations: int
-    Curricular_units_2nd_sem_approved: int
-    Curricular_units_2nd_sem_grade: float
-    Curricular_units_2nd_sem_without_evaluations: int
+    Curricular_units_2nd_sem_credited: int | None = None
+    Curricular_units_2nd_sem_enrolled: int | None = None
+    Curricular_units_2nd_sem_evaluations: int | None = None
+    Curricular_units_2nd_sem_approved: int | None = None
+    Curricular_units_2nd_sem_grade: float | None = None
+    Curricular_units_2nd_sem_without_evaluations: int | None = None
     Unemployment_rate: float
     Inflation_rate: float
     GDP: float

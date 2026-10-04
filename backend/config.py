@@ -13,8 +13,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 # Trained artifacts from the dropout-prediction service.
 # Override the directory with DROPOUT_ARTIFACTS_DIR.
 ARTIFACTS_DIR = Path(os.getenv("DROPOUT_ARTIFACTS_DIR", str(PROJECT_ROOT / "models")))
-# Written by `python -m ml.train`: the end-of-2nd-semester model, which matches
-# the 36-field form the frontend sends.
+# Written by `python -m ml.train`. sem2 is the default; sem1 is selected with
+# ?checkpoint=sem1 and does not use the 2nd-semester columns.
 MODEL_FILENAME = "dropout_model_sem2.joblib"
 MODEL_ARTIFACT = ARTIFACTS_DIR / MODEL_FILENAME
 

@@ -3,13 +3,13 @@ import { barPath, MONO } from "./barPath";
 
 const BASE = 130;
 
-/** Enrolled vs passed units per semester. s1, s2: {enrolled, approved, grade} */
+/** Enrolled vs passed units per semester. s1, s2: {enrolled, approved, grade}. Omit s2 for the sem1 model. */
 export default function SemesterChart({ s1, s2 }) {
   const { t, rtl } = useI18n();
-  const maxU = Math.max(6, s1.enrolled, s2.enrolled, s1.approved, s2.approved);
-  const y = (v) => BASE - (v / maxU) * 100;
-  const groups = [[t("sem1"), s1], [t("sem2"), s2]];
+  const groups = s2 ? [[t("sem1"), s1], [t("sem2"), s2]] : [[t("sem1"), s1]];
   if (rtl) groups.reverse();
+  const maxU = Math.max(6, ...groups.flatMap(([, d]) => [d.enrolled, d.approved]));
+  const y = (v) => BASE - (v / maxU) * 100;
 
   return (
     <>
@@ -21,7 +21,7 @@ export default function SemesterChart({ s1, s2 }) {
           </g>
         ))}
         {groups.map(([label, d], gi) => {
-          const cx = gi === 0 ? 110 : 250;
+          const cx = groups.length === 1 ? 180 : gi === 0 ? 110 : 250;
           const eH = BASE - y(d.enrolled), aH = BASE - y(d.approved);
           return (
             <g key={label}>
