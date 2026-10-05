@@ -2,9 +2,11 @@ import { useMemo, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import { errorMessage, predictBatch } from "../api";
 import { LIST_PAGE_SIZE } from "../config";
+import { buildAtRiskTable, downloadAtRiskExcel, downloadAtRiskPdf } from "../lib/exportAtRisk";
 import { buildStudents, missingColumns, readFile, toPayload } from "../lib/parse";
 import { LEVEL_VAR, levelOf, pct } from "../lib/risk";
 import Histogram from "./charts/Histogram";
+import CheckpointPicker from "./CheckpointPicker";
 import RiskPill from "./RiskPill";
 import StudentDetail, { Banner } from "./StudentDetail";
 
@@ -34,11 +36,13 @@ const FileIcon = () => (
 );
 
 export default function BatchView() {
-  const { t, featureLabel } = useI18n();
+  const { t, lang, featureLabel, featureValue } = useI18n();
   const inputRef = useRef(null);
   const detailRef = useRef(null);
   const tokenRef = useRef(0);
+  const fileRef = useRef(null);
 
+  const [checkpoint, setCheckpoint] = useState("sem2");
   const [phase, setPhase] = useState("idle"); // idle | loading | done | error
   const [fileName, setFileName] = useState("");
   const [error, setError] = useState(null); // (t) => string
@@ -50,10 +54,13 @@ export default function BatchView() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
   const [visible, setVisible] = useState(LIST_PAGE_SIZE);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState(false);
 
-  async function handleFile(file) {
+  async function handleFile(file, cp = checkpoint) {
     if (!file) return;
     const token = ++tokenRef.current;
+    fileRef.current = file;
     setFileName(file.name);
     if (!ACCEPT.some((ext) => file.name.toLowerCase().endsWith(ext))) {
       setError(() => (tt) => tt("badType"));
@@ -66,7 +73,7 @@ export default function BatchView() {
     let table = null;
     try { table = await readFile(file); } catch { table = null; }
     if (table) {
-      const missing = missingColumns(table.headers);
+      const missing = missingColumns(table.headers, cp);
       const problem = missing.length ? (tt) => tt("missingCols", missing.join(", "))
         : table.rows.length === 0 ? (tt) => tt("noRows") : null;
       if (problem) {
@@ -77,7 +84,7 @@ export default function BatchView() {
       }
     }
     try {
-      const batch = await predictBatch(file);
+      const batch = await predictBatch(file, cp);
       if (token !== tokenRef.current) return;
       const students = buildStudents(batch, table);
       setData({ students, localFailed: !table, token });
@@ -123,11 +130,11 @@ export default function BatchView() {
     if (!current) return null;
     if (!current.row) return { payloadError: data.localFailed ? t("localParseFail") : t("rowUnmatched") };
     try {
-      return { payload: toPayload(current.row) };
+      return { payload: toPayload(current.row, checkpoint) };
     } catch (e) {
       return { payloadError: t("badCells", e.columns.map(featureLabel).join(", ")) };
     }
-  }, [current, data, t, featureLabel]);
+  }, [current, data, t, featureLabel, checkpoint]);
 
   function select(uid) {
     setSelected(uid);
@@ -136,22 +143,55 @@ export default function BatchView() {
     }
   }
 
+  function changeCheckpoint(next) {
+    setCheckpoint(next);
+    if (fileRef.current) handleFile(fileRef.current, next);
+  }
+
   // ---------- Before the first successful upload ----------
   if (phase !== "done") {
     return (
       <section>
+        <div className="panel checkpoint-panel"><CheckpointPicker value={checkpoint} onChange={changeCheckpoint} /></div>
         {phase === "error" && error && <Banner kind="error" title={fileName} body={error(t)} />}
         <button type="button" className={`dropzone${drag ? " drag" : ""}`} {...dropProps}
                 onClick={() => inputRef.current.click()} disabled={phase === "loading"}>
           <span className="up-ico"><FileIcon /></span>
           <h2>{phase === "loading" ? t("analysing", fileName) : t("dropTitle")}</h2>
-          <p>{t("dropText")}</p>
+          <p>{t(checkpoint === "sem1" ? "dropTextSem1" : "dropText")}</p>
           <span className="btn primary">{t("dropBtn")}</span>
         </button>
         <TemplateLink />
         {fileInput}
       </section>
     );
+  }
+
+  const atRisk = buildAtRiskTable(students, { t, featureValue, checkpoint, nameOf: displayName });
+  const metaLine = `${fileName} · ${t(checkpoint === "sem1" ? "checkpointSem1" : "checkpointSem2")} · ${new Date().toLocaleString(lang === "ar" ? "ar" : "en")}`;
+
+  async function exportFile(kind) {
+    setExporting(true);
+    setExportError(false);
+    try {
+      if (kind === "pdf") {
+        await downloadAtRiskPdf(atRisk, {
+          title: t("exportTitle"),
+          line: metaLine,
+          disclaimer: t("disclaimer"),
+          rtl: lang === "ar",
+        });
+      } else {
+        await downloadAtRiskExcel(atRisk, {
+          title: t("exportTitle"),
+          meta: `${metaLine} · ${t("exportHint", atRisk.rows.length, atRisk.high, atRisk.mid)}`,
+        });
+      }
+    } catch {
+      setExportError(true);
+    } finally {
+      setExporting(false);
+    }
   }
 
   const share = (n) => pct(n / Math.max(1, students.length));
@@ -164,6 +204,7 @@ export default function BatchView() {
 
   return (
     <section>
+      <div className="panel checkpoint-panel"><CheckpointPicker value={checkpoint} onChange={changeCheckpoint} /></div>
       {data.localFailed && <Banner kind="warn" title={t("localParseFail")} />}
       <div className={`upload${drag ? " drag" : ""}`} {...dropProps}>
         <span className="up-ico"><FileIcon /></span>
@@ -187,6 +228,18 @@ export default function BatchView() {
           </div>
         ))}
       </div>
+
+      <div className="panel export-bar">
+        <div>
+          <h2>{t("exportTitle")}</h2>
+          <small>{t("exportHint", atRisk.rows.length, atRisk.high, atRisk.mid)}</small>
+        </div>
+        <div className="actions">
+          <button type="button" className="btn" disabled={!atRisk.rows.length || exporting} onClick={() => exportFile("xlsx")}>{t("exportExcel")}</button>
+          <button type="button" className="btn primary" disabled={!atRisk.rows.length || exporting} onClick={() => exportFile("pdf")}>{t("exportPdf")}</button>
+        </div>
+      </div>
+      {exportError && <Banner kind="error" title={t("exportFail")} />}
 
       <div className="panel dist">
         <div className="sec-h"><h2>{t("distTitle")}</h2><small>{t("distHint")}</small></div>
@@ -239,8 +292,9 @@ export default function BatchView() {
         <div ref={detailRef} aria-live="polite">
           {current ? (
             <StudentDetail
-              key={`${data.token}:${current.uid}`}
-              cacheKey={`${data.token}:${current.uid}`}
+              key={`${data.token}:${current.uid}:${checkpoint}`}
+              cacheKey={`${data.token}:${current.uid}:${checkpoint}`}
+              checkpoint={checkpoint}
               {...detailProps}
               row={current.row}
               title={displayName(current)}

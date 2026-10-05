@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useI18n } from "../i18n";
 import { BIN, CODES, FEATURES, FORM_GROUPS } from "../lib/dictionary";
-import { isNumeric, toPayload } from "../lib/parse";
+import { featuresFor, isNumeric, toPayload } from "../lib/parse";
+import CheckpointPicker from "./CheckpointPicker";
 import StudentDetail, { Banner } from "./StudentDetail";
 
 // An at-risk student: few passed units, unpaid fees, in debt.
@@ -23,8 +24,8 @@ const EXAMPLE = {
 const toStrings = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, String(v)]));
 const EMPTY = Object.fromEntries(FEATURES.map((f) => [f.name, ""]));
 
-function invalidFields(values) {
-  return FEATURES.filter((f) => {
+function invalidFields(values, checkpoint) {
+  return featuresFor(checkpoint).filter((f) => {
     const v = values[f.name];
     if (!isNumeric(v)) return true;
     const n = Number(v);
@@ -37,9 +38,10 @@ function invalidFields(values) {
 
 export default function SingleView() {
   const { t, li, featureLabel } = useI18n();
+  const [checkpoint, setCheckpoint] = useState("sem2");
   const [values, setValues] = useState(() => toStrings(EXAMPLE));
   const [bad, setBad] = useState([]);
-  const [run, setRun] = useState(null); // {id, payload, row}
+  const [run, setRun] = useState(null); // {id, payload, row, checkpoint}
 
   const set = (name, v) => {
     setValues((prev) => ({ ...prev, [name]: v }));
@@ -48,11 +50,12 @@ export default function SingleView() {
 
   function submit(e) {
     e.preventDefault();
-    const invalid = invalidFields(values);
+    const invalid = invalidFields(values, checkpoint);
     setBad(invalid);
     if (invalid.length) return;
-    const row = Object.fromEntries(FEATURES.map((f) => [f.name, Number(values[f.name])]));
-    setRun({ id: Date.now(), payload: toPayload(row), row });
+    const active = featuresFor(checkpoint);
+    const row = Object.fromEntries(active.map((f) => [f.name, Number(values[f.name])]));
+    setRun({ id: Date.now(), payload: toPayload(row, checkpoint), row, checkpoint });
   }
 
   function control(f) {
@@ -80,8 +83,12 @@ export default function SingleView() {
   return (
     <section className="single">
       <form className="panel form" onSubmit={submit} noValidate>
-        <div className="sec-h" style={{ margin: 0 }}><h2>{t("formTitle")}</h2><small>{t("formHint")}</small></div>
-        {FORM_GROUPS.map((g) => (
+        <CheckpointPicker value={checkpoint} onChange={(next) => { setCheckpoint(next); setBad([]); }} />
+        <div className="sec-h" style={{ margin: 0 }}>
+          <h2>{t("formTitle")}</h2>
+          <small>{t(checkpoint === "sem1" ? "formHintSem1" : "formHint")}</small>
+        </div>
+        {FORM_GROUPS.filter((g) => checkpoint === "sem2" || g !== "gSem2").map((g) => (
           <fieldset key={g}>
             <legend>{t(g)}</legend>
             {FEATURES.filter((f) => f.group === g).map((f) => (
@@ -105,7 +112,15 @@ export default function SingleView() {
       <div className="single-result">
         {bad.length > 0 && <Banner kind="error" title={t("formInvalid")} body={bad.map(featureLabel).join(" · ")} />}
         {run ? (
-          <StudentDetail key={run.id} cacheKey={"single:" + run.id} payload={run.payload} row={run.row} title={t("formStudent")} subtitle={null} />
+          <StudentDetail
+            key={run.id + run.checkpoint}
+            cacheKey={"single:" + run.id + ":" + run.checkpoint}
+            checkpoint={run.checkpoint}
+            payload={run.payload}
+            row={run.row}
+            title={t("formStudent")}
+            subtitle={t(run.checkpoint === "sem1" ? "checkpointSem1" : "checkpointSem2")}
+          />
         ) : (
           <div className="panel placeholder"><h3>{t("singleEmptyT")}</h3><p>{t("singleEmptyB")}</p></div>
         )}

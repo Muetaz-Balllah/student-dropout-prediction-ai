@@ -25,7 +25,7 @@ const CLASS_STYLE = {
 const num = (row, name) => Number(row?.[name] ?? 0) || 0;
 
 /** Loads /dropout-prediction/predict and /report for one student and renders the full panel. */
-export default function StudentDetail({ cacheKey, payload, payloadError, row, title, subtitle }) {
+export default function StudentDetail({ cacheKey, payload, payloadError, row, title, subtitle, checkpoint = "sem2" }) {
   const { t, lang } = useI18n();
   const [state, setState] = useState(() => cache.get(cacheKey) || { status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -42,8 +42,8 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
     (async () => {
       try {
         const [prediction, report] = await Promise.all([
-          predictStudent(payload, ctrl.signal),
-          settle(getReport(payload, lang, ctrl.signal)),
+          predictStudent(payload, ctrl.signal, checkpoint),
+          settle(getReport(payload, lang, ctrl.signal, checkpoint)),
         ]);
         if (report.err && report.err.name === "AbortError") return;
         const next = { status: "ok", prediction };
@@ -60,7 +60,7 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
     return () => ctrl.abort();
     // payload is derived from cacheKey; re-running only on key/attempt avoids refetch loops.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cacheKey, attempt, payloadError]);
+  }, [cacheKey, attempt, payloadError, checkpoint]);
 
   // The prediction does not depend on the language, so a language switch only refetches the report.
   useEffect(() => {
@@ -69,7 +69,7 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
     if (hit) { setRep(hit); return undefined; }
     const ctrl = new AbortController();
     setRep({ lang, loading: true });
-    settle(getReport(payload, lang, ctrl.signal)).then((report) => {
+    settle(getReport(payload, lang, ctrl.signal, checkpoint)).then((report) => {
       if (report.err && report.err.name === "AbortError") return;
       const r = { lang, report: report.ok || null, reportError: report.err || null };
       if (report.ok) reportCache.set(reportKey(cacheKey, lang), r);
@@ -77,7 +77,7 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
     });
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang, state.status, cacheKey, payloadError]);
+  }, [lang, state.status, cacheKey, payloadError, checkpoint]);
 
   const p = state.status === "ok" ? state.prediction.dropout_probability : null;
   const head = (
@@ -86,7 +86,7 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
         <h2>{title}</h2>
         <div className="sub">{p !== null && <RiskPill p={p} />}{subtitle}</div>
       </div>
-      {row && <Facts row={row} />}
+      {row && <Facts row={row} checkpoint={checkpoint} />}
     </div>
   );
 
@@ -130,7 +130,7 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
           <div className="hint">{t("semHint")}</div>
           <SemesterChart
             s1={{ enrolled: num(row, "Curricular units 1st sem (enrolled)"), approved: num(row, "Curricular units 1st sem (approved)"), grade: num(row, "Curricular units 1st sem (grade)") }}
-            s2={{ enrolled: num(row, "Curricular units 2nd sem (enrolled)"), approved: num(row, "Curricular units 2nd sem (approved)"), grade: num(row, "Curricular units 2nd sem (grade)") }}
+            s2={checkpoint === "sem1" ? null : { enrolled: num(row, "Curricular units 2nd sem (enrolled)"), approved: num(row, "Curricular units 2nd sem (approved)"), grade: num(row, "Curricular units 2nd sem (grade)") }}
           />
         </Expandable>
         <ReportCard prediction={prediction} loading={reportLoading}
@@ -140,16 +140,18 @@ export default function StudentDetail({ cacheKey, payload, payloadError, row, ti
   );
 }
 
-function Facts({ row }) {
+function Facts({ row, checkpoint }) {
   const { t, featureValue } = useI18n();
+  const passed = checkpoint === "sem1" ? "Curricular units 1st sem (approved)" : "Curricular units 2nd sem (approved)";
+  const enrolled = checkpoint === "sem1" ? "Curricular units 1st sem (enrolled)" : "Curricular units 2nd sem (enrolled)";
   return (
     <div className="facts">
       <span className="fact">{t("fAge")}<b className="num">{featureValue("Age at enrollment", row["Age at enrollment"])}</b></span>
       <span className="fact">{t("fCourse")}<b>{featureValue("Course", row.Course)}</b></span>
       <span className="fact">{t("fFees")}<b>{featureValue("Tuition fees up to date", row["Tuition fees up to date"])}</b></span>
       <span className="fact">{t("fSch")}<b>{featureValue("Scholarship holder", row["Scholarship holder"])}</b></span>
-      <span className="fact">{t("fPass2")}
-        <b className="num">{num(row, "Curricular units 2nd sem (approved)")}/{num(row, "Curricular units 2nd sem (enrolled)")}</b>
+      <span className="fact">{t(checkpoint === "sem1" ? "fPass1" : "fPass2")}
+        <b className="num">{num(row, passed)}/{num(row, enrolled)}</b>
       </span>
     </div>
   );

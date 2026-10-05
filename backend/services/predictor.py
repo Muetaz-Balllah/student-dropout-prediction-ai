@@ -8,7 +8,14 @@ import pandas as pd
 
 from config import RISK_HIGH_THRESHOLD, RISK_MEDIUM_THRESHOLD
 from schemas import RiskPredictionResponse, StudentFeatures
-from services.model import explain_top_factors, predict_batch, predict_probabilities
+from services.model import (
+    FEATURE_NAMES,
+    FeatureValidationError,
+    explain_top_factors,
+    features_for,
+    predict_batch,
+    predict_probabilities,
+)
 
 
 def _risk_level(prob_dropout: float) -> str:
@@ -19,11 +26,32 @@ def _risk_level(prob_dropout: float) -> str:
     return "منخفض"
 
 
-def evaluate_dropout_risk(student: StudentFeatures) -> RiskPredictionResponse:
-    feature_values = list(student.model_dump().values())
-    probabilities = predict_probabilities(feature_values)
+def student_feature_values(student: StudentFeatures, checkpoint: str = "sem2") -> list:
+    """Values for one checkpoint, in that model's column order.
+
+    The request body always follows the 36-field sem2 order. ``sem1`` drops the
+    2nd-semester columns. A ``None`` in a column this checkpoint uses is rejected.
+    """
+    raw = list(student.model_dump().values())
+    if len(raw) != len(FEATURE_NAMES):
+        raise FeatureValidationError(
+            f"Expected {len(FEATURE_NAMES)} student fields, got {len(raw)}."
+        )
+    by_name = dict(zip(FEATURE_NAMES, raw))
+    names = features_for(checkpoint)
+    missing = [name for name in names if by_name[name] is None]
+    if missing:
+        raise FeatureValidationError(
+            "These features are required for this model: " + ", ".join(missing) + "."
+        )
+    return [by_name[name] for name in names]
+
+
+def evaluate_dropout_risk(student: StudentFeatures, checkpoint: str = "sem2") -> RiskPredictionResponse:
+    feature_values = student_feature_values(student, checkpoint)
+    probabilities = predict_probabilities(feature_values, checkpoint=checkpoint)
     prob_dropout = round(probabilities.get("Dropout", 0.0), 4)
-    top_factors = explain_top_factors(feature_values, top_n=3)
+    top_factors = explain_top_factors(feature_values, top_n=3, checkpoint=checkpoint)
 
     return RiskPredictionResponse(
         risk_level=_risk_level(prob_dropout),
@@ -33,19 +61,24 @@ def evaluate_dropout_risk(student: StudentFeatures) -> RiskPredictionResponse:
     )
 
 
-def predict_student(features: StudentFeatures, feature_names=None) -> RiskPredictionResponse:
+def predict_student(
+    features: StudentFeatures,
+    feature_names=None,
+    *,
+    checkpoint: str = "sem2",
+) -> RiskPredictionResponse:
     """Score one student and return the Arabic risk payload."""
-    return evaluate_dropout_risk(features)
+    return evaluate_dropout_risk(features, checkpoint)
 
 
-def evaluate_batch(df: pd.DataFrame) -> dict:
+def evaluate_batch(df: pd.DataFrame, checkpoint: str = "sem2") -> dict:
     id_column = None
     for candidate in ["Student_ID", "student_id", "الاسم", "Name", "ID"]:
         if candidate in df.columns:
             id_column = candidate
             break
 
-    dropout_probs = predict_batch(df)
+    dropout_probs = predict_batch(df, checkpoint=checkpoint)
 
     results = []
     for i, prob in enumerate(dropout_probs):

@@ -39,21 +39,25 @@ const postJson = (path, payload, signal) => request(path, {
   signal,
 });
 
+const checkpointQuery = (checkpoint) => (checkpoint === "sem1" ? "sem1" : "sem2");
+
 /** GET /health -> {status: "ok" | "degraded", model_id, version} */
 export const getHealth = () => request("/health");
 
 /** POST /dropout-prediction/predict-batch -> {total_students, at_risk_count, safe_count, at_risk_students, safe_students} */
-export function predictBatch(file) {
+export function predictBatch(file, checkpoint = "sem2") {
   const form = new FormData();
   form.append("file", file, file.name);
-  return request("/dropout-prediction/predict-batch", { method: "POST", body: form });
+  return request(`/dropout-prediction/predict-batch?checkpoint=${checkpointQuery(checkpoint)}`, { method: "POST", body: form });
 }
 
 /** POST /dropout-prediction/predict -> {risk_level, dropout_probability, probabilities, top_factors, note} */
-export const predictStudent = (payload, signal) => postJson("/dropout-prediction/predict", payload, signal);
+export const predictStudent = (payload, signal, checkpoint = "sem2") =>
+  postJson(`/dropout-prediction/predict?checkpoint=${checkpointQuery(checkpoint)}`, payload, signal);
 
 /** POST /report -> {risk_score, risk_class, shap_factors, report_text, report_lang, llm_model} */
-export const getReport = (payload, lang, signal) => postJson(`/report?lang=${lang === "en" ? "en" : "ar"}`, payload, signal);
+export const getReport = (payload, lang, signal, checkpoint = "sem2") =>
+  postJson(`/report?lang=${lang === "en" ? "en" : "ar"}&checkpoint=${checkpointQuery(checkpoint)}`, payload, signal);
 
 /** Localized message for an ApiError. */
 export function errorMessage(err, t) {
